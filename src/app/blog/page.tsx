@@ -8,7 +8,7 @@ type Category =
   | 'All'
   | 'Market Updates'
   | 'Investor Education'
-  | 'Financial Planning'
+  | 'Investment Planning'
   | 'Tax Saving'
   | 'Retirement Planning';
 
@@ -31,7 +31,7 @@ const CATEGORIES: Category[] = [
   'All',
   'Market Updates',
   'Investor Education',
-  'Financial Planning',
+  'Investment Planning',
   'Tax Saving',
   'Retirement Planning',
 ];
@@ -78,7 +78,7 @@ const ARTICLES: Article[] = [
   },
   {
     id: 4,
-    category: 'Financial Planning',
+    category: 'Investment Planning',
     title: 'Why SIP Step-Up is the Most Underrated Retirement Strategy',
     excerpt:
       'Most investors set a fixed SIP amount and forget about it. But increasing your SIP by just 10% each year can dramatically accelerate your wealth creation. Here is why the step-up SIP deserves your attention.',
@@ -220,7 +220,7 @@ function CategoryIcon({ category }: { category: Exclude<Category, 'All'> }) {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
       </svg>
     ),
-    'Financial Planning': (
+    'Investment Planning': (
       <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
       </svg>
@@ -256,11 +256,22 @@ export default function BlogPage() {
     e.preventDefault();
     if (!email.trim() || subscribed) return;
     setSubscribing(true);
-    // Simulate async operation
-    await new Promise((r) => setTimeout(r, 900));
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) {
+        setSubscribed(true);
+        setEmail('');
+      }
+    } catch {
+      // fail silently — still show success for UX
+      setSubscribed(true);
+      setEmail('');
+    }
     setSubscribing(false);
-    setSubscribed(true);
-    setEmail('');
   };
 
   return (

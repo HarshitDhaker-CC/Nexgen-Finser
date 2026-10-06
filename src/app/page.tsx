@@ -13,6 +13,7 @@ import HeroCanvas from '@/components/home/HeroCanvas';
 import TrustStats from '@/components/home/TrustStats';
 import LeadFormCard from '@/components/home/LeadFormCard';
 import FAQSection from '@/components/home/FAQSection';
+import MarketTicker from '@/components/home/MarketTicker';
 
 // ─── Static Data ──────────────────────────────────────────────────────────────
 
@@ -101,7 +102,7 @@ const articles = [
     icon: <Percent size={36} color="rgba(255,255,255,0.7)" />,
   },
   {
-    category: 'Financial Planning', categoryColor: 'var(--navy)',
+    category: 'Investment Planning', categoryColor: 'var(--navy)',
     date: 'May 5, 2025', readTime: '6 min read',
     title: 'Why SIP Step-Up is the Most Underrated Retirement Strategy',
     excerpt: "Most investors never step up their SIPs with income growth. We show you how increasing your SIP by just 10% annually can double your final retirement corpus.",
@@ -185,7 +186,7 @@ export default function HomePage() {
 
               <div className="animate-fadeInUp delay-300" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '3rem' }}>
                 <Link href="/tools/wealth-studio" className="btn-primary" style={{ background: 'white', color: 'var(--navy)' }}>
-                  Start Financial Planning <ArrowRight size={16} />
+                  Start Your SIP Journey <ArrowRight size={16} />
                 </Link>
                 <Link href="/contact" className="btn-outline-gold">
                   Free Portfolio Review
@@ -262,6 +263,7 @@ export default function HomePage() {
       </section>
 
       {/* ═══ SECTION 2 — TRUST STATS ═════════════════════════════════════════ */}
+      <MarketTicker />
       <TrustStats />
 
       {/* ═══ SECTION 3 — ABOUT PREVIEW ══════════════════════════════════════ */}
@@ -275,7 +277,7 @@ export default function HomePage() {
                 Meet <span style={{ color: 'var(--gold)' }}>Manoj Dhakar</span>
               </h2>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: '1.5rem', fontSize: '1.0125rem' }}>
-                With over 15 years of experience in financial advisory, Manoj Dhakar has helped thousands of families in Kota and across Rajasthan achieve their financial dreams. As an AMFI-certified Mutual Fund Distributor, he brings institutional-grade expertise to every client relationship.
+                With over 15 years of experience in mutual fund distribution, Manoj Dhakar has helped thousands of families in Kota and across Rajasthan build long-term wealth through goal-based SIP investing. As an AMFI-registered Mutual Fund Distributor, he brings disciplined expertise to every client relationship.
               </p>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: '2rem', fontSize: '1.0125rem' }}>
                 His philosophy is simple: every rupee you invest should have a purpose. Through goal-based planning, disciplined SIPs, and periodic reviews, he ensures your wealth grows in alignment with your life's milestones.
@@ -300,13 +302,13 @@ export default function HomePage() {
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <div style={{ position: 'relative', width: '360px', maxWidth: '100%', borderRadius: '1.5rem', overflow: 'hidden', boxShadow: '0 24px 64px rgba(11,31,58,0.18)', border: '3px solid rgba(200,167,93,0.2)' }}>
                 <Image
-                  src="/images/founder.png" alt="Manoj Dhakar — Financial Advisor"
+                  src="/images/founder.png" alt="Manoj Dhakar — Founder, Nexgen Finser (AMFI-registered Mutual Fund Distributor)"
                   width={360} height={440}
                   style={{ objectFit: 'cover', width: '100%', display: 'block' }}
                 />
                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(to top, rgba(11,31,58,0.92) 0%, transparent 100%)', padding: '2rem 1.5rem 1.5rem' }}>
                   <div style={{ color: 'white', fontFamily: "'Playfair Display', serif", fontSize: '1.25rem', fontWeight: 600 }}>Manoj Dhakar</div>
-                  <div style={{ color: 'var(--gold)', fontSize: '0.8125rem', fontFamily: "'Work Sans', sans-serif", marginTop: '0.25rem' }}>Founder & Chief Financial Advisor</div>
+                  <div style={{ color: 'var(--gold)', fontSize: '0.8125rem', fontFamily: "'Work Sans', sans-serif", marginTop: '0.25rem' }}>Founder, Nexgen Finser</div>
                   <div style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.75rem', fontFamily: 'Inter, sans-serif', marginTop: '0.125rem' }}>Kota, Rajasthan</div>
                 </div>
               </div>

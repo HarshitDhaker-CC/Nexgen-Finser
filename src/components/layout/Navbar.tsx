@@ -5,16 +5,31 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { useScroll, useSpring, motion } from "framer-motion";
+import { AMFI_ARN, AMFI_TAGLINE } from "@/lib/constants";
 
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Services", href: "/services" },
+  {
+    label: "Services",
+    href: "/services",
+    children: [
+      { label: "Mutual Fund Investments", href: "/services#mutual-funds", desc: "Curated equity & debt portfolios" },
+      { label: "SIP Planning", href: "/services#sip-planning", desc: "Disciplined systematic investing" },
+      { label: "Retirement Planning", href: "/services#retirement-planning", desc: "Build your retirement corpus" },
+      { label: "Tax Saving (ELSS)", href: "/services#elss", desc: "Save up to ₹46,800 in taxes" },
+      { label: "Child Education", href: "/services#child-education", desc: "Fund your child's future" },
+      { label: "Goal-Based Planning", href: "/services#goal-planning", desc: "Investments with purpose" },
+      { label: "Portfolio Review", href: "/services#portfolio-review", desc: "Free expert analysis" },
+      { label: "Wealth Creation", href: "/services#wealth-management", desc: "Comprehensive wealth creation through mutual funds" },
+    ],
+  },
   {
     label: "Tools",
     href: "/tools/wealth-studio",
     children: [
-      { label: "Wealth Projection Studio", href: "/tools/wealth-studio", desc: "Complete financial life projection" },
+      { label: "Wealth Projection Studio", href: "/tools/wealth-studio", desc: "Complete 3-phase financial life projection" },
+      { label: "SIP Calculator", href: "/tools/sip-calculator", desc: "Quick SIP growth estimator" },
     ],
   },
   { label: "Blog", href: "/blog" },
@@ -122,14 +137,14 @@ export default function Navbar() {
                 <div
                   style={{
                     fontFamily: "'Work Sans', sans-serif",
-                    fontSize: "0.625rem",
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
+                    fontSize: "12px",
                     color: "var(--gold-dark)",
                     fontWeight: 600,
+                    lineHeight: 1.2,
+                    letterSpacing: "0.01em",
                   }}
                 >
-                  Wealth · Planning · Growth
+                  {AMFI_TAGLINE}
                 </div>
               </div>
             </Link>
@@ -433,7 +448,7 @@ export default function Navbar() {
                 lineHeight: 1.5,
               }}
             >
-              AMFI Reg. ARN-XXXXXX · Mutual Fund investments are subject to market risks. Read all scheme-related documents carefully.
+              AMFI Reg. {AMFI_ARN} · Mutual Fund investments are subject to market risks. Read all scheme-related documents carefully.
             </div>
           </div>
         </div>

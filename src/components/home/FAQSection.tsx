@@ -19,7 +19,7 @@ const FAQS = [
   },
   {
     q: 'Do you charge any fee?',
-    a: 'As an AMFI-registered distributor, we earn trail commissions from AMCs on regular mutual fund plans. No direct fee is charged to you as an investor. If any advisory fee applies (for comprehensive financial planning), it is disclosed to you upfront and in writing before engagement.',
+    a: 'As an AMFI-registered Mutual Fund Distributor, we earn trail commissions from AMCs on regular mutual fund plans. No direct fee is charged to you as an investor. Any distribution-related charges are disclosed to you upfront and in writing before engagement. Nexgen Finser is not a SEBI Registered Investment Adviser and does not charge investment advisory fees.',
   },
   {
     q: 'Can I get a free portfolio review?',

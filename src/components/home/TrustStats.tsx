@@ -42,7 +42,7 @@ export default function TrustStats() {
   const goals = useCountUp(200, 1800, triggered);
 
   const stats = [
-    { number: years, suffix: '+', label: 'Years of Experience', sublabel: 'Trusted Financial Advisory', icon: <Clock size={28} /> },
+    { number: years, suffix: '+', label: 'Years of Experience', sublabel: 'AMFI-registered Distributor', icon: <Clock size={28} /> },
     { number: clients, suffix: '+', label: 'Clients Served', sublabel: 'Happy Families & Individuals', icon: <Users size={28} /> },
     { number: sips, suffix: '+', label: 'SIPs Managed', sublabel: 'Systematic Investment Plans', icon: <BarChart3 size={28} /> },
     { number: goals, suffix: '+', label: 'Goals Achieved', sublabel: 'Dreams Turned Into Reality', icon: <Award size={28} /> },

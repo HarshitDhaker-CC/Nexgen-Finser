@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Phone, Mail, MapPin, MessageCircle, Clock, CheckCircle2, Send } from "lucide-react";
 import { addLead, type LeadType } from "@/lib/storage";
 
@@ -27,21 +27,42 @@ interface LeadFormCardProps {
 function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }: LeadFormCardProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    addLead({
-      type,
-      name: values.name || "",
-      phone: values.phone || "",
-      email: values.email,
-      message: Object.entries(values)
-        .filter(([k]) => !["name", "phone", "email"].includes(k))
-        .map(([k, v]) => `${k}: ${v}`)
-        .join(" | "),
-    });
+    setLoading(true);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type,
+          name: values.name || '',
+          phone: values.phone || '',
+          email: values.email,
+          message: Object.entries(values)
+            .filter(([k]) => !['name', 'phone', 'email'].includes(k))
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(' | '),
+        }),
+      });
+      if (!res.ok) throw new Error('API failed');
+    } catch {
+      addLead({
+        type,
+        name: values.name || '',
+        phone: values.phone || '',
+        email: values.email,
+        message: Object.entries(values)
+          .filter(([k]) => !['name', 'phone', 'email'].includes(k))
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(' | '),
+      });
+    }
     setSubmitted(true);
     onSuccess(`✅ Thank you! We'll contact you within 24 hours.`);
+    setLoading(false);
     setTimeout(() => { setSubmitted(false); setValues({}); }, 4000);
   };
 
@@ -86,14 +107,42 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
                 )}
               </div>
             ))}
-            <button type="submit" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", padding: "0.875rem", background: accentColor, color: "white", border: "none", borderRadius: "0.625rem", fontFamily: "'Work Sans', sans-serif", fontWeight: 700, fontSize: "0.9375rem", cursor: "pointer", marginTop: "0.5rem", transition: "all 0.2s ease" }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = "0.9"; (e.currentTarget as HTMLElement).style.transform = "translateY(-1px)"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = "1"; (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}>
-              <Send size={16} /> Submit Request
+            <button
+              type="submit"
+              disabled={loading}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", padding: "0.875rem", background: loading ? 'rgba(11,31,58,0.4)' : accentColor, color: "white", border: "none", borderRadius: "0.625rem", fontFamily: "'Work Sans', sans-serif", fontWeight: 700, fontSize: "0.9375rem", cursor: loading ? 'not-allowed' : 'pointer', marginTop: "0.5rem", transition: "all 0.2s ease" }}
+            >
+              {loading ? (
+                <><div style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTop: '2px solid white', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} /> Submitting…</>
+              ) : (
+                <><Send size={16} /> Submit Request</>
+              )}
             </button>
           </form>
         )}
       </div>
+    </div>
+  );
+}
+
+function OfficeHoursWidget() {
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+    const now = new Date();
+    // Convert to IST (UTC+5:30)
+    const istOffset = 5.5 * 60 * 60 * 1000;
+    const ist = new Date(now.getTime() + istOffset);
+    const day = ist.getUTCDay(); // 0=Sun, 6=Sat
+    const hour = ist.getUTCHours();
+    setIsOpen(day >= 1 && day <= 6 && hour >= 9 && hour < 19);
+  }, []);
+  return (
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.375rem 0.875rem', borderRadius: '2rem', background: isOpen ? 'rgba(74,222,128,0.08)' : 'rgba(239,68,68,0.08)', border: `1px solid ${isOpen ? 'rgba(74,222,128,0.25)' : 'rgba(239,68,68,0.25)'}`, marginTop: '0.5rem' }}>
+      <div style={{ width: 7, height: 7, borderRadius: '50%', background: isOpen ? '#4ade80' : '#ef4444', animation: isOpen ? 'pulse-dot 2s infinite' : 'none' }} />
+      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: isOpen ? '#16a34a' : '#dc2626', fontFamily: "'Work Sans', sans-serif" }}>
+        {isOpen ? 'Open Now' : 'Currently Closed'}
+      </span>
+      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif' }}>Mon–Sat 9am–7pm IST</span>
     </div>
   );
 }
@@ -109,12 +158,30 @@ export default function ContactPage() {
 
   const [formState, setFormState] = useState({ name: "", phone: "", email: "", service: "", message: "" });
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [mainFormLoading, setMainFormLoading] = useState(false);
 
-  const handleMainForm = (e: React.FormEvent) => {
+  const handleMainForm = async (e: React.FormEvent) => {
     e.preventDefault();
-    addLead({ type: "callback", name: formState.name, phone: formState.phone, email: formState.email, message: `Service: ${formState.service}. ${formState.message}` });
+    setMainFormLoading(true);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'callback',
+          name: formState.name,
+          phone: formState.phone,
+          email: formState.email,
+          message: `Service: ${formState.service}. ${formState.message}`,
+        }),
+      });
+      if (!res.ok) throw new Error('API failed');
+    } catch {
+      addLead({ type: "callback", name: formState.name, phone: formState.phone, email: formState.email, message: `Service: ${formState.service}. ${formState.message}` });
+    }
     setFormSubmitted(true);
     showToast("✅ Message sent! We'll reach out within 24 hours.");
+    setMainFormLoading(false);
     setTimeout(() => { setFormSubmitted(false); setFormState({ name: "", phone: "", email: "", service: "", message: "" }); }, 5000);
   };
 
@@ -129,7 +196,7 @@ export default function ContactPage() {
             Get In Touch
           </h1>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "1.125rem", color: "rgba(255,255,255,0.65)", maxWidth: "480px", margin: "0 auto" }}>
-            Schedule your free financial consultation with Manoj Dhakar today.
+            Schedule your free portfolio review session with Manoj Dhakar today.
           </p>
         </div>
       </div>
@@ -194,8 +261,12 @@ export default function ContactPage() {
                   <label style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Message</label>
                   <textarea rows={4} value={formState.message} onChange={(e) => setFormState((s) => ({ ...s, message: e.target.value }))} placeholder="Tell us about your financial goals…" className="input-premium" style={{ resize: "vertical" }} />
                 </div>
-                <button type="submit" className="btn-primary" style={{ justifyContent: "center", marginTop: "0.25rem" }}>
-                  <Send size={16} /> Send Message
+                <button type="submit" disabled={mainFormLoading} className="btn-primary" style={{ justifyContent: "center", marginTop: "0.25rem", opacity: mainFormLoading ? 0.7 : 1, cursor: mainFormLoading ? 'not-allowed' : 'pointer' }}>
+                  {mainFormLoading ? (
+                    <><div style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTop: '2px solid white', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} /> Sending…</>
+                  ) : (
+                    <><Send size={16} /> Send Message</>
+                  )}
                 </button>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.75rem", color: "var(--text-muted)", textAlign: "center" }}>
                   Your information is secure. Mutual Fund investments are subject to market risks.
@@ -227,6 +298,7 @@ export default function ContactPage() {
                   </div>
                 ))}
               </div>
+              <OfficeHoursWidget />
             </div>
             {/* Map */}
             <div style={{ borderRadius: "1.25rem", overflow: "hidden", boxShadow: "0 4px 24px rgba(11,31,58,0.07)", border: "1px solid rgba(11,31,58,0.06)", height: "280px" }}>

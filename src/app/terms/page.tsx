@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { AMFI_ARN } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
-  description: 'Terms and Conditions for using Nexgen Finser website and financial advisory services.',
+  description: 'Terms and Conditions for using the Nexgen Finser website and mutual fund distribution services.',
 };
 
 export default function TermsPage() {
@@ -41,7 +42,7 @@ export default function TermsPage() {
               },
               {
                 title: '2. Nature of Services',
-                content: `Nexgen Finser is an AMFI Registered Mutual Fund Distributor (ARN-XXXXXX). We provide mutual fund distribution services and financial planning guidance. 
+                content: `Nexgen Finser is an AMFI Registered Mutual Fund Distributor (${AMFI_ARN}). We provide mutual fund distribution services and investment guidance on mutual fund products. 
 
 IMPORTANT: We are NOT a SEBI Registered Investment Advisor (RIA). Our services constitute mutual fund distribution and not investment advisory services under SEBI (Investment Advisers) Regulations, 2013.`,
               },
@@ -64,7 +65,7 @@ IMPORTANT: We are NOT a SEBI Registered Investment Advisor (RIA). Our services c
 • Should not be the sole basis for financial decisions
 • May differ significantly from actual investment outcomes
 
-Please consult a qualified financial advisor before making investment decisions.`,
+Please consult a SEBI Registered Investment Adviser (RIA) before making investment decisions based on the information here.`,
               },
               {
                 title: '5. Intellectual Property',

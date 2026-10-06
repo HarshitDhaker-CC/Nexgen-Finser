@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import { AMFI_ARN } from '@/lib/constants';
 
 export default function ComplianceBanner() {
   const [visible, setVisible] = useState(false);
@@ -37,7 +38,7 @@ export default function ComplianceBanner() {
           ⚠️ Mutual Fund investments are subject to market risks. Read all scheme related documents carefully before investing.
         </span>
         <span style={{ fontSize: '11px', color: 'var(--gold)', fontFamily: "'Work Sans', sans-serif", fontWeight: 600, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
-          ARN-XXXXXX · AMFI Registered
+          {AMFI_ARN} · AMFI-registered Mutual Fund Distributor
         </span>
       </div>
       <button

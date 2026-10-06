@@ -39,8 +39,8 @@ We also collect non-personal data through website analytics (page visits, browse
               {
                 title: '2. How We Use Your Information',
                 content: `The information we collect is used to:
-• Contact you regarding your financial planning enquiry
-• Provide personalised financial advisory services
+• Contact you regarding your mutual fund distribution enquiry
+• Provide personalised mutual fund distribution services
 • Send relevant information about mutual funds, SIPs, and investment strategies
 • Comply with regulatory requirements (AMFI/SEBI)
 • Improve our website and services

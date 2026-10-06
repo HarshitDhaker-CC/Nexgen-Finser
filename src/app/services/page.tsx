@@ -317,8 +317,8 @@ const services: ServiceSection[] = [
     icon: <Target size={32} />,
     iconBg: 'rgba(15,118,110,0.08)',
     iconColor: 'var(--emerald)',
-    name: 'Goal-Based Financial Planning',
-    tagline: 'A holistic financial roadmap aligned with every milestone in your life',
+    name: 'Goal-Based Investing',
+    tagline: 'A holistic investment roadmap aligned with every milestone in your life',
     accentColor: 'var(--emerald)',
     benefits: [
       'Comprehensive personalized financial roadmap covering all life goals',
@@ -343,8 +343,8 @@ const services: ServiceSection[] = [
         a: 'We conduct formal review meetings twice a year — typically in April (start of financial year) and October. Additionally, we are available for ad-hoc consultations whenever there are major life events like a salary change, marriage, birth, or inheritance.',
       },
       {
-        q: 'Is there a fee for your financial planning services?',
-        a: 'Our financial planning consultation is completely free. We earn through AMFI-regulated distributor commissions on mutual fund investments, which are already embedded in the fund\'s expense ratio. There are no hidden charges or advisory fees.',
+        q: 'Is there a fee for your mutual fund distribution services?',
+        a: 'There is no direct fee charged to you. As an AMFI-registered Mutual Fund Distributor, we earn trail commissions from AMCs on regular mutual fund plans, which are already embedded in the fund\'s expense ratio. All charges are transparently disclosed. Nexgen Finser is not a SEBI Registered Investment Adviser.',
       },
     ],
     ctaLabel: 'Get My Financial Roadmap',
@@ -734,7 +734,7 @@ export default function ServicesPage() {
                 marginBottom: '2rem',
               }}
             >
-              Comprehensive wealth management and financial advisory services — from mutual fund investments to complete goal-based financial planning — all under one trusted roof.
+              Mutual fund distribution, SIP planning, ELSS tax saving, and goal-based wealth creation — all through AMFI-registered, SEBI-compliant channels, under one trusted roof.
             </p>
 
             {/* Quick service pills */}

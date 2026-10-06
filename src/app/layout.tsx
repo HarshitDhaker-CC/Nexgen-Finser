@@ -4,6 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
 import ComplianceBanner from "@/components/layout/ComplianceBanner";
+import BackToTop from "@/components/layout/BackToTop";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -16,21 +17,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://nexgenfinser.com"),
   title: {
-    default: "Nexgen Finser | Mutual Fund Distribution & Financial Planning, Kota",
+    default: "Nexgen Finser | Mutual Fund Distributor — SIP, ELSS & Retirement Planning, Kota",
     template: "%s | Nexgen Finser",
   },
   description:
-    "Nexgen Finser is a premium AMFI-registered Mutual Fund Distributor and Financial Planning firm based in Kota, Rajasthan. Expert SIP planning, retirement planning, ELSS, and goal-based wealth creation.",
+    "Nexgen Finser is an AMFI-registered Mutual Fund Distributor based in Kota, Rajasthan. Expert SIP planning, retirement corpus building, ELSS tax saving, and goal-based wealth creation through mutual funds.",
   keywords: [
     "Mutual Fund Distributor Kota",
     "SIP Investment Kota",
-    "Financial Planner Rajasthan",
+    "Mutual Fund Investment Rajasthan",
     "Retirement Planning Kota",
     "ELSS Tax Saving Kota",
-    "Wealth Management Rajasthan",
+    "Wealth Creation Kota",
     "Nexgen Finser",
     "Manoj Dhakar",
-    "AMFI Registered",
+    "AMFI Registered Mutual Fund Distributor",
   ],
   authors: [{ name: "Nexgen Finser" }],
   creator: "Nexgen Finser",
@@ -39,15 +40,15 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "https://nexgenfinser.com",
     siteName: "Nexgen Finser",
-    title: "Nexgen Finser | Mutual Fund Distribution & Financial Planning",
+    title: "Nexgen Finser | AMFI-registered Mutual Fund Distributor, Kota",
     description:
-      "Transform your income into long-term wealth with expert mutual fund, SIP, and retirement planning. Based in Kota, Rajasthan.",
+      "Transform your income into long-term wealth through mutual fund distribution, SIP planning, and goal-based investing. Based in Kota, Rajasthan.",
     images: [{ url: "/images/logo.png", width: 1200, height: 630, alt: "Nexgen Finser" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nexgen Finser | Wealth Planning",
-    description: "Premium financial advisory — Mutual Funds, SIP, Retirement Planning in Rajasthan.",
+    title: "Nexgen Finser | Mutual Fund Distributor, Kota",
+    description: "AMFI-registered Mutual Fund Distributor — SIP, ELSS, Retirement Planning in Rajasthan.",
   },
   robots: { index: true, follow: true },
   alternates: { canonical: "https://nexgenfinser.com" },
@@ -86,7 +87,7 @@ const faqSchema = {
       name: "Do you charge any fee?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "As an AMFI distributor, we earn trail commissions from AMCs on regular plans. No direct fee is charged to you. Advisory fee (if any) is disclosed upfront.",
+        text: "As an AMFI-registered distributor, we earn trail commissions from AMCs on regular plans. No direct fee is charged to you. Any distribution-related charges are transparently disclosed upfront.",
       },
     },
     {
@@ -117,7 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               url: "https://nexgenfinser.com",
               logo: "https://nexgenfinser.com/images/logo.png",
               description:
-                "AMFI-registered Mutual Fund Distributor and Financial Planning firm in Kota, Rajasthan.",
+                "AMFI-registered Mutual Fund Distributor in Kota, Rajasthan. We help investors build long-term wealth through mutual fund distribution, SIP planning, and goal-based investing.",
               address: {
                 "@type": "PostalAddress",
                 streetAddress: "123 Finance Square",
@@ -131,7 +132,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               founder: {
                 "@type": "Person",
                 name: "Manoj Dhakar",
-                jobTitle: "Founder & Financial Advisor",
+                jobTitle: "Founder, AMFI-registered Mutual Fund Distributor",
               },
               areaServed: ["Kota", "Rajasthan", "India"],
               serviceType: [
@@ -139,7 +140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 "SIP Planning",
                 "Retirement Planning",
                 "ELSS Tax Saving",
-                "Wealth Management",
+                "Goal-Based Investing",
               ],
             }),
           }}
@@ -155,6 +156,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <Footer />
         <WhatsAppFloat />
+        <BackToTop />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Phone, Mail, MapPin, MessageCircle, Shield, ArrowRight } from "lucide-react";
+import { AMFI_ARN, AMFI_TAGLINE } from "@/lib/constants";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -43,7 +44,7 @@ export default function Footer() {
             Ready to Transform Your Financial Future?
           </h2>
           <p style={{ color: "rgba(255,255,255,0.65)", maxWidth: "500px", margin: "0 auto 2rem", fontSize: "1.0625rem" }}>
-            Schedule a free portfolio review with our expert advisors today.
+            Schedule a free portfolio review with our AMFI-registered Mutual Fund Distributor today.
           </p>
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
             <Link href="/contact" className="btn-gold">
@@ -108,18 +109,17 @@ export default function Footer() {
               <div
                 style={{
                   fontFamily: "'Work Sans', sans-serif",
-                  fontSize: "0.6875rem",
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
+                  fontSize: "12px",
                   color: "var(--gold)",
                   marginBottom: "1.25rem",
                   fontWeight: 600,
+                  lineHeight: 1.3,
                 }}
               >
-                Wealth · Planning · Growth
+                {AMFI_TAGLINE}
               </div>
               <p style={{ fontSize: "0.875rem", lineHeight: 1.7, color: "rgba(255,255,255,0.55)", marginBottom: "1.5rem" }}>
-                Premium financial advisory firm specialising in mutual fund distribution, SIP planning, and goal-based wealth creation in Kota, Rajasthan.
+                Nexgen Finser is an AMFI-registered Mutual Fund Distributor specialising in SIP planning, ELSS tax saving, and goal-based wealth creation through mutual funds in Kota, Rajasthan.
               </p>
               <div style={{ display: "flex", gap: "0.75rem" }}>
                 {["fb", "in", "yt", "tw"].map((s) => (
@@ -230,7 +230,7 @@ export default function Footer() {
                 "Retirement Planning",
                 "Child Education Planning",
                 "Tax Saving (ELSS)",
-                "Goal-Based Financial Planning",
+                "Goal-Based Investing",
                 "Wealth Creation Planning",
               ].map((s) => (
                 <Link
@@ -301,17 +301,16 @@ export default function Footer() {
                     style={{
                       fontFamily: "'Work Sans', sans-serif",
                       fontWeight: 700,
-                      fontSize: "0.6875rem",
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
+                      fontSize: "12px",
                       color: "var(--gold)",
+                      lineHeight: 1.3,
                     }}
                   >
-                    AMFI Registered
+                    {AMFI_TAGLINE}
                   </span>
                 </div>
                 <div style={{ fontSize: "0.8125rem", color: "rgba(255,255,255,0.55)" }}>
-                  ARN-XXXXXX
+                  {AMFI_ARN}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)", marginTop: "0.25rem" }}>
                   SEBI Compliant Distributor
@@ -336,7 +335,7 @@ export default function Footer() {
               }}
             >
               <strong style={{ color: "rgba(255,255,255,0.5)", display: "block", marginBottom: "0.375rem" }}>Important Disclosure</strong>
-              Nexgen Finser is an AMFI Registered Mutual Fund Distributor. ARN: XXXXXX. Mutual Fund investments are subject to market risks. Read all scheme related documents carefully before investing. Past performance is not indicative of future returns. The information on this website is for educational purposes only and does not constitute investment advice. Registration granted by SEBI and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors. Returns shown in the Wealth Projection Studio are illustrative only and are not guaranteed. Nexgen Finser is not a SEBI Registered Investment Advisor.
+              Nexgen Finser is an AMFI-registered Mutual Fund Distributor. ARN: {AMFI_ARN.replace('ARN-', '')}. Mutual Fund investments are subject to market risks. Read all scheme related documents carefully before investing. Past performance is not indicative of future returns. The information on this website is for educational purposes only and does not constitute investment advice. Registration granted by SEBI and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors. Returns shown in the Wealth Projection Studio are illustrative only and are not guaranteed. Nexgen Finser is not a SEBI Registered Investment Advisor.
             </div>
             <div
               style={{

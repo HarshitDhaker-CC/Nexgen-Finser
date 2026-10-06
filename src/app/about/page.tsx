@@ -320,8 +320,8 @@ export default function AboutPage() {
                   }}
                 >
                   <Image
-                    src="nexgen-finser\public\images\Manoj.jpeg"
-                    alt="Manoj Dhakar — Founder & Chief Financial Advisor, Nexgen Finser"
+                    src="./public/images/Manoj.jpeg"
+                    alt="Manoj Dhakar — Founder, Nexgen Finser (AMFI-registered Mutual Fund Distributor)"
                     fill
                     style={{ objectFit: 'cover', objectPosition: 'center top' }}
                     priority
@@ -362,7 +362,7 @@ export default function AboutPage() {
                         textTransform: 'uppercase',
                       }}
                     >
-                      Founder & Chief Financial Advisor
+                      Founder, Nexgen Finser
                     </div>
                   </div>
                 </div>
@@ -395,7 +395,7 @@ export default function AboutPage() {
                   marginBottom: '1.25rem',
                 }}
               >
-                Founder &amp; Chief Financial Advisor
+                Founder, Nexgen Finser — AMFI-registered Mutual Fund Distributor
               </p>
 
               {/* AMFI Badge */}
@@ -426,7 +426,7 @@ export default function AboutPage() {
                 {[
                   'Manoj Dhakar has spent over 15 years transforming the financial futures of families across Kota and Rajasthan. What began as a personal passion for financial literacy has evolved into Nexgen Finser — a trusted practice built on transparency, integrity, and genuine care for every client.',
                   'Specializing in mutual fund distribution, SIP planning, and goal-based investing, Manoj brings a rare combination of deep technical expertise and empathetic advisory. He firmly believes that the right financial strategy, applied with patience, can unlock extraordinary wealth over time.',
-                  'Having served over 2,000 families and structured 5,000+ SIPs, Manoj\'s methodology centres on understanding each family\'s unique goals before recommending any product. His expertise spans retirement corpus planning, children\'s education funding, ELSS tax optimization, and comprehensive wealth management.',
+                  'Having served over 2,000 families and structured 5,000+ SIPs, Manoj\'s methodology centres on understanding each family\'s unique goals before recommending any product. His expertise spans retirement corpus planning, children\'s education funding, ELSS tax optimisation, and goal-based wealth creation through mutual funds.',
                   'Based in Kota, Rajasthan, Manoj is deeply committed to elevating financial literacy in the region. He regularly conducts workshops and seminars, empowering everyday investors to make informed, confident decisions about their money and their future.',
                 ].map((para, i) => (
                   <p
@@ -481,7 +481,7 @@ export default function AboutPage() {
                   {[
                     'AMFI Certified Mutual Fund Distributor',
                     'NISM Series V-A Certified',
-                    'Financial Planning Expert',
+                    'Goal-Based Investment Specialist',
                     'Retirement Planning Specialist',
                   ].map((qual) => (
                     <div

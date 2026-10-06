@@ -12,7 +12,6 @@ import type { Lead, LeadStatus } from '@/lib/storage';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const ADMIN_PASSWORD = 'nexgen2025';
 const SESSION_KEY = 'nexgen_admin_auth';
 
 type FilterStatus = 'all' | LeadStatus;
@@ -162,19 +161,21 @@ function PasswordGate({ onAuthenticated }: { onAuthenticated: () => void }) {
     e.preventDefault();
     setLoading(true);
     setError('');
-    // Simulate brief delay for UX
-    await new Promise((r) => setTimeout(r, 500));
-
-    if (password === ADMIN_PASSWORD) {
-      try {
-        sessionStorage.setItem(SESSION_KEY, 'true');
-      } catch {
-        // sessionStorage blocked — proceed anyway
+    try {
+      const res = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        try { sessionStorage.setItem(SESSION_KEY, 'true'); } catch { /* blocked */ }
+        onAuthenticated();
+      } else {
+        setError('Incorrect password. Please try again.');
+        setPassword('');
       }
-      onAuthenticated();
-    } else {
-      setError('Incorrect password. Please try again.');
-      setPassword('');
+    } catch {
+      setError('Unable to verify. Please check your connection.');
     }
     setLoading(false);
   };
@@ -322,9 +323,24 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [seeding, setSeeding] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  // Load leads from storage
-  const loadLeads = useCallback(() => {
-    setLeads(getLeads());
+  // Load leads: merge server + localStorage
+  const loadLeads = useCallback(async () => {
+    try {
+      const res = await fetch('/api/leads');
+      if (res.ok) {
+        const data = await res.json();
+        const serverLeads: Lead[] = data.leads || [];
+        const localLeads: Lead[] = getLeads();
+        const merged = [...serverLeads];
+        localLeads.forEach((l) => { if (!merged.find((s) => s.id === l.id)) merged.push(l); });
+        merged.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        setLeads(merged);
+      } else {
+        setLeads(getLeads());
+      }
+    } catch {
+      setLeads(getLeads());
+    }
   }, []);
 
   useEffect(() => {
@@ -365,7 +381,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       addLead(lead);
       await new Promise((r) => setTimeout(r, 100));
     }
-    loadLeads();
+    await loadLeads();
     setSeeding(false);
     showToast('3 sample leads added successfully!');
   };
@@ -780,7 +796,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           className="text-center text-xs text-gray-400 pb-4"
           style={{ fontFamily: 'Work Sans, sans-serif' }}
         >
-          Data is stored locally in this browser. Export CSV to back up your leads regularly.
+          Leads are synced from server storage + this browser&apos;s localStorage. Export CSV regularly as a backup.
         </p>
       </main>
     </div>
