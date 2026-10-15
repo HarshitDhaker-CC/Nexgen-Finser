@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { BUSINESS_PHONE, BUSINESS_PHONE_RAW } from '@/lib/constants';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -559,7 +561,7 @@ export default function ResourcesPage() {
 
                 {/* Download / WhatsApp Button */}
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(`Hi Nexgen Finser! Please send me the ${card.title}. Thank you.`)}`}
+                  href={`https://wa.me/${BUSINESS_PHONE_RAW}?text=${encodeURIComponent(`Hi Nexgen Finser! Please send me the ${card.title}. Thank you.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-lg transition-all duration-200 w-full justify-center"
@@ -588,8 +590,8 @@ export default function ResourcesPage() {
 
           <p className="text-center text-xs text-gray-400 mt-6" style={{ fontFamily: 'Work Sans, sans-serif' }}>
             Need assistance filling out any form? Contact us at{' '}
-            <a href="tel:+919876543210" className="underline" style={{ color: 'var(--navy)' }}>
-              +91-98765-43210
+            <a href={`tel:${BUSINESS_PHONE_RAW}`} className="underline" style={{ color: 'var(--navy)' }}>
+              {BUSINESS_PHONE}
             </a>{' '}
             and our team will guide you.
           </p>
@@ -681,12 +683,12 @@ export default function ResourcesPage() {
             <p className="text-gray-600 mb-4" style={{ fontFamily: 'Work Sans, sans-serif' }}>
               Didn&apos;t find your answer? We&apos;re happy to help.
             </p>
-            <a href="/contact" className="btn-primary inline-flex">
+            <Link href="/contact" className="btn-primary inline-flex items-center gap-2">
               Contact Us
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
-            </a>
+            </Link>
           </div>
         </div>
       </section>

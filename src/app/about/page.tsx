@@ -21,6 +21,7 @@ import {
   Clock,
   Flag,
 } from 'lucide-react';
+import { BUSINESS_PHONE, BUSINESS_PHONE_RAW } from '@/lib/constants';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface StatProps {
@@ -320,9 +321,10 @@ export default function AboutPage() {
                   }}
                 >
                   <Image
-                    src="./public/images/Manoj.jpeg"
+                    src="/images/Manoj.jpeg"
                     alt="Manoj Dhakar — Founder, Nexgen Finser (AMFI-registered Mutual Fund Distributor)"
                     fill
+                    sizes="(max-width: 768px) 100vw, 420px"
                     style={{ objectFit: 'cover', objectPosition: 'center top' }}
                     priority
                     onError={(e) => {
@@ -1012,7 +1014,7 @@ export default function AboutPage() {
               <ArrowRight size={18} />
             </Link>
             <a
-              href="tel:+919876543210"
+              href={`tel:${BUSINESS_PHONE_RAW}`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -1038,7 +1040,7 @@ export default function AboutPage() {
               }}
             >
               <Calendar size={18} />
-              Call +91-98765-43210
+              Call {BUSINESS_PHONE}
             </a>
           </div>
           <div

@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { useScroll, useSpring, motion } from "framer-motion";
-import { AMFI_ARN, AMFI_TAGLINE } from "@/lib/constants";
+import { AMFI_ARN, AMFI_TAGLINE, BUSINESS_PHONE, BUSINESS_PHONE_RAW } from "@/lib/constants";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -17,11 +17,11 @@ const navLinks = [
       { label: "Mutual Fund Investments", href: "/services#mutual-funds", desc: "Curated equity & debt portfolios" },
       { label: "SIP Planning", href: "/services#sip-planning", desc: "Disciplined systematic investing" },
       { label: "Retirement Planning", href: "/services#retirement-planning", desc: "Build your retirement corpus" },
-      { label: "Tax Saving (ELSS)", href: "/services#elss", desc: "Save up to ₹46,800 in taxes" },
+      { label: "Tax Saving (ELSS)", href: "/services#tax-saving", desc: "Save up to ₹46,800 in taxes" },
       { label: "Child Education", href: "/services#child-education", desc: "Fund your child's future" },
       { label: "Goal-Based Planning", href: "/services#goal-planning", desc: "Investments with purpose" },
-      { label: "Portfolio Review", href: "/services#portfolio-review", desc: "Free expert analysis" },
-      { label: "Wealth Creation", href: "/services#wealth-management", desc: "Comprehensive wealth creation through mutual funds" },
+      { label: "Portfolio Review", href: "/contact", desc: "Free expert review & consultation" },
+      { label: "Wealth Creation", href: "/tools/wealth-studio", desc: "Interactive wealth projection studio" },
     ],
   },
   {
@@ -287,7 +287,7 @@ export default function Navbar() {
             {/* CTA + Mobile toggle */}
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
               <a
-                href="tel:+919876543210"
+                href={`tel:${BUSINESS_PHONE_RAW}`}
                 className="hidden lg:flex"
                 style={{
                   alignItems: "center",
@@ -300,7 +300,7 @@ export default function Navbar() {
                 }}
               >
                 <Phone size={14} />
-                +91-98765-43210
+                {BUSINESS_PHONE}
               </a>
               <Link
                 href="/contact"
@@ -369,6 +369,7 @@ export default function Navbar() {
               </div>
               <button
                 onClick={() => setIsOpen(false)}
+                aria-label="Close navigation menu"
                 style={{ background: "none", border: "none", cursor: "pointer", color: "var(--navy)" }}
               >
                 <X size={24} />
@@ -418,7 +419,7 @@ export default function Navbar() {
                 Free Consultation
               </Link>
               <a
-                href="tel:+919876543210"
+                href={`tel:${BUSINESS_PHONE_RAW}`}
                 style={{
                   display: "flex",
                   alignItems: "center",

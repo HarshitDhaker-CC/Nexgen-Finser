@@ -158,8 +158,12 @@ function SliderInput({
           <div className="relative">
             <button
               type="button"
+              aria-label={`Help: ${label}`}
+              aria-describedby={showTip ? `tip-${testIdSlider}` : undefined}
               onMouseEnter={() => setShowTip(true)}
               onMouseLeave={() => setShowTip(false)}
+              onFocus={() => setShowTip(true)}
+              onBlur={() => setShowTip(false)}
               style={{
                 width: 16, height: 16,
                 borderRadius: '50%',
@@ -173,7 +177,10 @@ function SliderInput({
               ?
             </button>
             {showTip && (
-              <div style={{
+              <div
+                id={`tip-${testIdSlider}`}
+                role="tooltip"
+                style={{
                 position: 'absolute',
                 bottom: '120%',
                 left: '50%',
@@ -283,7 +290,7 @@ export default function WealthStudioPage() {
   // ── Recalculate on input change ────────────────────────────────────────────
   const updateInput = useCallback(<K extends keyof WealthStudioInputs>(key: K, value: WealthStudioInputs[K]) => {
     setInputs((prev) => {
-      let next = { ...prev, [key]: value };
+      const next = { ...prev, [key]: value };
       // Auto-clamp dependent fields
       if (key === 'totalDurationYears') {
         next.sipStopYear = Math.min(next.sipStopYear, (value as number) - 1);

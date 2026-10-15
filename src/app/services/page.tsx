@@ -368,6 +368,8 @@ function ServiceCard({ service, index }: { service: ServiceSection; index: numbe
         transition: 'opacity 0.7s ease, transform 0.7s ease',
       }}
     >
+      {service.id === 'tax-saving' && <span id="elss" style={{ display: 'block', position: 'relative', top: '-80px', visibility: 'hidden' }} />}
+      {service.id === 'goal-planning' && <span id="wealth-management" style={{ display: 'block', position: 'relative', top: '-80px', visibility: 'hidden' }} />}
       <div className="container-custom">
         {/* Service Header */}
         <div
@@ -896,7 +898,7 @@ export default function ServicesPage() {
               <ArrowRight size={18} />
             </Link>
             <a
-              href="tel:+919876543210"
+              href="tel:+919079775779"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -916,7 +918,7 @@ export default function ServicesPage() {
               onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.1)'; }}
             >
               <Phone size={18} />
-              +91-98765-43210
+              +91-90797-75779
             </a>
           </div>
         </div>

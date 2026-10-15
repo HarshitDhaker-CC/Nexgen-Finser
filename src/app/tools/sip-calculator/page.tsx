@@ -21,21 +21,26 @@ function formatINR(v: number): string {
 }
 
 function calcSIP(sip: number, years: number, rate: number, stepUp: number) {
-  const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
+  const safeSip = Math.max(0, isNaN(sip) ? 0 : sip);
+  const safeYears = Math.max(1, Math.min(isNaN(years) ? 1 : years, 50));
+  const safeRate = Math.max(0, Math.min(isNaN(rate) ? 0 : rate, 100));
+  const safeStepUp = Math.max(0, Math.min(isNaN(stepUp) ? 0 : stepUp, 100));
+
+  const monthlyRate = safeRate > 0 ? Math.pow(1 + safeRate / 100, 1 / 12) - 1 : 0;
   let corpus = 0;
   let totalInvested = 0;
-  let currentSIP = sip;
+  let currentSIP = safeSip;
   const yearlyData: { year: number; corpus: number; invested: number }[] = [];
 
-  for (let y = 1; y <= years; y++) {
-    if (y > 1 && stepUp > 0) currentSIP = currentSIP * (1 + stepUp / 100);
+  for (let y = 1; y <= safeYears; y++) {
+    if (y > 1 && safeStepUp > 0) currentSIP = currentSIP * (1 + safeStepUp / 100);
     for (let m = 0; m < 12; m++) {
       corpus = (corpus + currentSIP) * (1 + monthlyRate);
       totalInvested += currentSIP;
     }
     yearlyData.push({ year: y, corpus: Math.round(corpus), invested: Math.round(totalInvested) });
   }
-  return { corpus, totalInvested, yearlyData };
+  return { corpus: Math.round(corpus), totalInvested: Math.round(totalInvested), yearlyData };
 }
 
 export default function SIPCalculatorPage() {
@@ -56,7 +61,7 @@ export default function SIPCalculatorPage() {
   ];
 
   return (
-    <main style={{ minHeight: '100vh', background: 'var(--bg-light)' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-light)' }}>
       {/* Hero */}
       <section style={{ background: 'linear-gradient(135deg, #070f1e 0%, #0B1F3A 55%, #132d54 100%)', padding: '5rem 0 4rem', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 60% at 80% 20%, rgba(200,167,93,0.07) 0%, transparent 60%)', pointerEvents: 'none' }} />
@@ -101,6 +106,10 @@ export default function SIPCalculatorPage() {
                   </div>
                   <input
                     type="range"
+                    aria-label={s.label}
+                    aria-valuenow={s.value}
+                    aria-valuemin={s.min}
+                    aria-valuemax={s.max}
                     min={s.min}
                     max={s.max}
                     step={s.step}
@@ -223,6 +232,6 @@ export default function SIPCalculatorPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -14,6 +14,7 @@ import TrustStats from '@/components/home/TrustStats';
 import LeadFormCard from '@/components/home/LeadFormCard';
 import FAQSection from '@/components/home/FAQSection';
 import MarketTicker from '@/components/home/MarketTicker';
+import { BUSINESS_PHONE, BUSINESS_PHONE_RAW, BUSINESS_EMAIL, WHATSAPP_URL } from '@/lib/constants';
 
 // ─── Static Data ──────────────────────────────────────────────────────────────
 
@@ -22,37 +23,37 @@ const services = [
     icon: <TrendingUp size={28} />,
     title: 'Mutual Fund Investments',
     desc: 'Curated equity, debt, and hybrid fund portfolios aligned with your risk appetite and return expectations.',
-    href: '/services',
+    href: '/services#mutual-funds',
   },
   {
     icon: <Calendar size={28} />,
     title: 'SIP Planning',
     desc: 'Disciplined Systematic Investment Plans with automated tracking, step-up strategies, and performance reviews.',
-    href: '/services',
+    href: '/services#sip-planning',
   },
   {
     icon: <Shield size={28} />,
     title: 'Retirement Planning',
     desc: 'Build a robust retirement corpus with NPS, PPF, and mutual funds to ensure financial independence.',
-    href: '/services',
+    href: '/services#retirement-planning',
   },
   {
     icon: <BookOpen size={28} />,
     title: 'Child Education Planning',
     desc: "Secure your child's educational future with goal-based investment strategies spanning 10–18 year horizons.",
-    href: '/services',
+    href: '/services#child-education',
   },
   {
     icon: <Percent size={28} />,
     title: 'Tax Saving (ELSS)',
     desc: 'Save up to ₹46,800 in taxes annually with ELSS funds offering the shortest lock-in among 80C instruments.',
-    href: '/services',
+    href: '/services#tax-saving',
   },
   {
     icon: <Target size={28} />,
     title: 'Wealth Creation',
     desc: 'Long-term wealth accumulation through diversified portfolios crafted around your life goals and timeline.',
-    href: '/services',
+    href: '/services#wealth-creation',
   },
 ];
 
@@ -126,7 +127,7 @@ function SparklineSVG({ color = '#C8A75D' }: { color?: string }) {
 
 export default function HomePage() {
   return (
-    <main style={{ overflowX: 'hidden' }}>
+    <div id="home-content" style={{ overflowX: 'hidden' }}>
 
       {/* ═══ SECTION 1 — HERO ════════════════════════════════════════════════ */}
       <section
@@ -142,7 +143,7 @@ export default function HomePage() {
         <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
           <Image
             src="/images/hero-bg.png" alt="Hero background"
-            fill priority style={{ objectFit: 'cover', opacity: 0.12 }}
+            fill priority sizes="100vw" style={{ objectFit: 'cover', opacity: 0.12 }}
           />
         </div>
 
@@ -280,7 +281,7 @@ export default function HomePage() {
                 With over 15 years of experience in mutual fund distribution, Manoj Dhakar has helped thousands of families in Kota and across Rajasthan build long-term wealth through goal-based SIP investing. As an AMFI-registered Mutual Fund Distributor, he brings disciplined expertise to every client relationship.
               </p>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: '2rem', fontSize: '1.0125rem' }}>
-                His philosophy is simple: every rupee you invest should have a purpose. Through goal-based planning, disciplined SIPs, and periodic reviews, he ensures your wealth grows in alignment with your life's milestones.
+                His philosophy is simple: every rupee you invest should have a purpose. Through goal-based planning, disciplined SIPs, and periodic reviews, he ensures your wealth grows in alignment with your life&apos;s milestones.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem', marginBottom: '2rem' }}>
                 {[
@@ -302,7 +303,7 @@ export default function HomePage() {
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <div style={{ position: 'relative', width: '360px', maxWidth: '100%', borderRadius: '1.5rem', overflow: 'hidden', boxShadow: '0 24px 64px rgba(11,31,58,0.18)', border: '3px solid rgba(200,167,93,0.2)' }}>
                 <Image
-                  src="/images/founder.png" alt="Manoj Dhakar — Founder, Nexgen Finser (AMFI-registered Mutual Fund Distributor)"
+                  src="/images/Manoj.jpeg" alt="Manoj Dhakar — Founder, Nexgen Finser (AMFI-registered Mutual Fund Distributor)"
                   width={360} height={440}
                   style={{ objectFit: 'cover', width: '100%', display: 'block' }}
                 />
@@ -510,7 +511,7 @@ export default function HomePage() {
                 <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1rem' }}>
                   {[...Array(5)].map((_, si) => <Star key={si} size={15} fill="var(--gold)" color="var(--gold)" />)}
                 </div>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', lineHeight: 1.75, marginBottom: '1.25rem', fontStyle: 'italic' }}>"{t.quote}"</p>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', lineHeight: 1.75, marginBottom: '1.25rem', fontStyle: 'italic' }}>&ldquo;{t.quote}&rdquo;</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
                   <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--navy), var(--navy-light))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Playfair Display', serif", color: 'white', fontWeight: 700, fontSize: '1rem', flexShrink: 0 }}>
                     {t.name.charAt(0)}
@@ -599,9 +600,9 @@ export default function HomePage() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
             {[
-              { label: 'Phone', value: '+91 98765 43210', sub: 'Mon–Sat, 9am–7pm', icon: <Phone size={28} />, href: 'tel:+919876543210', color: 'var(--navy)', bg: 'rgba(11,31,58,0.07)' },
-              { label: 'WhatsApp', value: '+91 98765 43210', sub: 'Quick Response', icon: <MessageCircle size={28} />, href: 'https://wa.me/919876543210', color: '#25D366', bg: 'rgba(37,211,102,0.08)' },
-              { label: 'Email', value: 'info@nexgenfinser.com', sub: 'We reply within 24h', icon: <Mail size={28} />, href: 'mailto:info@nexgenfinser.com', color: 'var(--gold-dark)', bg: 'rgba(200,167,93,0.08)' },
+              { label: 'Phone', value: BUSINESS_PHONE, sub: 'Mon–Sat, 9am–7pm', icon: <Phone size={28} />, href: `tel:${BUSINESS_PHONE_RAW}`, color: 'var(--navy)', bg: 'rgba(11,31,58,0.07)' },
+              { label: 'WhatsApp', value: BUSINESS_PHONE, sub: 'Quick Response', icon: <MessageCircle size={28} />, href: `https://wa.me/${9079775779}`, color: '#25D366', bg: 'rgba(37,211,102,0.08)' },
+              { label: 'Email', value: BUSINESS_EMAIL, sub: 'We reply within 24h', icon: <Mail size={28} />, href: `mailto:${BUSINESS_EMAIL}`, color: 'var(--gold-dark)', bg: 'rgba(200,167,93,0.08)' },
             ].map((contact) => (
               <a key={contact.label} href={contact.href} target={contact.href.startsWith('http') ? '_blank' : undefined} rel={contact.href.startsWith('http') ? 'noopener noreferrer' : undefined} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2rem 1.5rem', background: 'white', borderRadius: '1.25rem', textDecoration: 'none', border: '1px solid rgba(200,167,93,0.1)', boxShadow: '0 4px 20px rgba(11,31,58,0.06)', textAlign: 'center', transition: 'transform 0.25s ease, box-shadow 0.25s ease' }}>
                 <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: contact.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: contact.color, marginBottom: '1rem' }}>
@@ -628,6 +629,6 @@ export default function HomePage() {
         </div>
       </section>
 
-    </main>
+    </div>
   );
 }

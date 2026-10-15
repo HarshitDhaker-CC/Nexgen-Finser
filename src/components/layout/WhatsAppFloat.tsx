@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { BUSINESS_PHONE_RAW } from '@/lib/constants';
 
 const QUICK_MESSAGES = [
   { label: '📊 Portfolio Review', msg: 'Hi! I would like a free portfolio review.' },
@@ -9,7 +10,7 @@ const QUICK_MESSAGES = [
   { label: '📞 Request Callback', msg: 'Hi! Please call me back at your earliest.' },
 ];
 
-const PHONE = '919876543210';
+const PHONE = BUSINESS_PHONE_RAW;
 
 export default function WhatsAppFloat() {
   const [open, setOpen] = useState(false);
@@ -58,6 +59,7 @@ export default function WhatsAppFloat() {
             </div>
             <button
               onClick={() => setOpen(false)}
+              aria-label="Close WhatsApp options"
               style={{ background: 'rgba(255,255,255,0.2)', border: 'none', borderRadius: '50%', width: 24, height: 24, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '0.875rem', lineHeight: 1 }}
             >
               ×

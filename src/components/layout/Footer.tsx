@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Phone, Mail, MapPin, MessageCircle, Shield, ArrowRight } from "lucide-react";
-import { AMFI_ARN, AMFI_TAGLINE } from "@/lib/constants";
+import { AMFI_ARN, AMFI_TAGLINE, BUSINESS_PHONE, BUSINESS_EMAIL, BUSINESS_ADDRESS, BUSINESS_PHONE_RAW } from "@/lib/constants";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -51,7 +51,7 @@ export default function Footer() {
               Free Portfolio Review <ArrowRight size={16} />
             </Link>
             <a
-              href="https://wa.me/919876543210"
+              href={`https://wa.me/${BUSINESS_PHONE_RAW}`}
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -122,10 +122,18 @@ export default function Footer() {
                 Nexgen Finser is an AMFI-registered Mutual Fund Distributor specialising in SIP planning, ELSS tax saving, and goal-based wealth creation through mutual funds in Kota, Rajasthan.
               </p>
               <div style={{ display: "flex", gap: "0.75rem" }}>
-                {["fb", "in", "yt", "tw"].map((s) => (
+                {[
+                  { id: "fb", label: "Facebook", href: "https://www.facebook.com" },
+                  { id: "in", label: "LinkedIn", href: "https://www.linkedin.com" },
+                  { id: "yt", label: "YouTube", href: "https://www.youtube.com" },
+                  { id: "tw", label: "Twitter / X", href: "https://x.com" },
+                ].map(({ id, label, href }) => (
                   <a
-                    key={s}
-                    href="#"
+                    key={id}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit our ${label} page`}
                     style={{
                       width: 36,
                       height: 36,
@@ -153,7 +161,7 @@ export default function Footer() {
                       (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.5)";
                     }}
                   >
-                    {s}
+                    {id}
                   </a>
                 ))}
               </div>
@@ -274,9 +282,9 @@ export default function Footer() {
               </h4>
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 {[
-                  { icon: MapPin, text: "123 Finance Square, Kota, Rajasthan 324001" },
-                  { icon: Phone, text: "+91-98765-43210" },
-                  { icon: Mail, text: "info@nexgenfinser.com" },
+                  { icon: MapPin, text: BUSINESS_ADDRESS.full },
+                  { icon: Phone, text: BUSINESS_PHONE },
+                  { icon: Mail, text: BUSINESS_EMAIL },
                 ].map(({ icon: Icon, text }) => (
                   <div key={text} style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start" }}>
                     <Icon size={16} style={{ color: "var(--gold)", marginTop: "0.125rem", flexShrink: 0 }} />

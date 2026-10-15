@@ -104,9 +104,9 @@ Please consult a SEBI Registered Investment Adviser (RIA) before making investme
                 content: `For any questions about these Terms, please contact:
 
 Nexgen Finser
-123 Finance Square, Kota, Rajasthan 324001
-Email: info@nexgenfinser.com
-Phone: +91-98765-43210`,
+Opp Gordhanpura Mataji Mandir Gate, Below SS Fitness Point, Ramganj Mandi, Kota, Rajasthan, India - 326519
+Email: nexgenfinser@gmail.com
+Phone: +91-90797-75779`,
               },
             ].map((section) => (
               <div key={section.title} style={{ marginBottom: '2.5rem' }}>

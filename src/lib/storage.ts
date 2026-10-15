@@ -144,10 +144,10 @@ export function deleteLead(id: string): void {
  * CSV columns:
  *   ID, Type, Name, Phone, Email, Message, Status, Created At, Updated At
  */
-export function exportLeadsCSV(): void {
+export function exportLeadsCSV(leadsParam?: Lead[]): void {
   if (!isBrowser()) return;
 
-  const leads = readFromStorage();
+  const leads = leadsParam ?? readFromStorage();
 
   const header = [
     'ID',

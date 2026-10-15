@@ -43,6 +43,7 @@ export interface WealthProjectionResult {
 // Helper: safe monthly compounding rate from an annual percentage
 // ---------------------------------------------------------------------------
 function monthlyRate(annualPercent: number): number {
+  if (annualPercent <= -100) return -1;
   return Math.pow(1 + annualPercent / 100, 1 / 12) - 1;
 }
 
@@ -111,7 +112,6 @@ export function calculateWealthProjection(
   // =========================================================================
   for (let year = 1; year <= totalDurationYears; year++) {
     const phase = phaseForYear(year);
-    const sipInThisYear = phase === 1 ? sipThisYear : 0;
 
     // Apply annual step-up at the START of each year (year 1 uses base rate,
     // step-up kicks in from year 2 onward for SIP; same logic for SWP).

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -119,7 +120,7 @@ const ARTICLES: Article[] = [
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function ArticleCard({ article }: { article: Article }) {
+function ArticleCard({ article, onRead }: { article: Article; onRead: (a: Article) => void }) {
   return (
     <article className="blog-card flex flex-col h-full group">
       {/* Thumbnail */}
@@ -184,14 +185,14 @@ function ArticleCard({ article }: { article: Article }) {
         </p>
 
         {/* Read More */}
-        <a
-          href="#"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold group/link mt-auto"
+        <button
+          type="button"
+          onClick={() => onRead(article)}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold group/link mt-auto bg-transparent border-none cursor-pointer p-0 text-left"
           style={{
             color: 'var(--navy)',
             fontFamily: 'Work Sans, sans-serif',
           }}
-          onClick={(e) => e.preventDefault()}
         >
           Read Article
           <svg
@@ -202,9 +203,115 @@ function ArticleCard({ article }: { article: Article }) {
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
           </svg>
-        </a>
+        </button>
       </div>
     </article>
+  );
+}
+
+function ArticleModal({ article, onClose }: { article: Article; onClose: () => void }) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="article-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative border border-gray-100"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header gradient */}
+        <div
+          className="p-6 md:p-8 text-white relative rounded-t-2xl"
+          style={{
+            background: `linear-gradient(135deg, ${article.gradientFrom} 0%, ${article.gradientTo} 100%)`,
+          }}
+        >
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close article modal"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors border border-white/20 text-sm font-bold cursor-pointer"
+          >
+            ✕
+          </button>
+          <div className="flex items-center gap-2 mb-3">
+            <span
+              className="text-xs font-semibold px-2.5 py-1 rounded-full text-white bg-white/20 backdrop-blur-sm"
+              style={{ fontFamily: 'Work Sans, sans-serif' }}
+            >
+              {article.category}
+            </span>
+            <span className="text-xs text-white/70" style={{ fontFamily: 'IBM Plex Mono, monospace' }}>
+              {article.readTime}
+            </span>
+          </div>
+          <h2
+            id="article-modal-title"
+            className="text-xl md:text-2xl font-bold font-serif leading-snug pr-8"
+          >
+            {article.title}
+          </h2>
+          <div className="mt-2 text-xs text-white/60" style={{ fontFamily: 'IBM Plex Mono, monospace' }}>
+            Published: {article.date} • By Nexgen Finser Advisory Team
+          </div>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-6 md:p-8 space-y-4 text-gray-700 leading-relaxed text-sm md:text-base">
+          <p className="text-base md:text-lg font-medium text-gray-900 border-l-4 border-amber-500 pl-4 py-1 italic bg-amber-50/50 rounded-r-lg">
+            {article.excerpt}
+          </p>
+
+          <p>
+            At Nexgen Finser, our primary mission is to provide clear, actionable financial intelligence.
+            Whether navigating equity market volatility, optimizing Section 80C tax deductions, or compounding wealth
+            through systematic investment plans, consistent discipline always outperforms emotional timing.
+          </p>
+
+          <div className="bg-slate-50 p-5 rounded-xl border border-slate-200">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-2">Key Takeaways</h3>
+            <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-600">
+              <li>Align every mutual fund choice directly with a specific financial goal and time horizon.</li>
+              <li>Utilize annual SIP step-ups to naturally adjust investments with growing income.</li>
+              <li>Review your asset allocation at least twice annually with an AMFI-registered distributor.</li>
+            </ul>
+          </div>
+
+          <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100">
+            <Link
+              href="/contact"
+              onClick={onClose}
+              className="btn-gold inline-flex items-center gap-2 text-sm text-decoration-none"
+            >
+              Discuss This With an Advisor →
+            </Link>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-sm font-semibold text-gray-500 hover:text-gray-800 bg-transparent border-0 cursor-pointer"
+            >
+              Close Reading
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -246,6 +353,8 @@ export default function BlogPage() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [subscribing, setSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
 
   const filtered =
     activeCategory === 'All'
@@ -254,24 +363,29 @@ export default function BlogPage() {
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || subscribed) return;
+    setSubscribeError(null);
+    const trimmed = email.trim();
+    if (!trimmed || subscribed) return;
     setSubscribing(true);
     try {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: trimmed }),
       });
-      if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
         setSubscribed(true);
         setEmail('');
+        setSubscribeError(null);
+      } else {
+        setSubscribeError(data?.error || 'Unable to subscribe. Please try again.');
       }
     } catch {
-      // fail silently — still show success for UX
-      setSubscribed(true);
-      setEmail('');
+      setSubscribeError('Network error. Please try again later.');
+    } finally {
+      setSubscribing(false);
     }
-    setSubscribing(false);
   };
 
   return (
@@ -421,7 +535,7 @@ export default function BlogPage() {
                   className="animate-fadeInUp"
                   style={{ animationDelay: `${i * 0.08}s` }}
                 >
-                  <ArticleCard article={article} />
+                  <ArticleCard article={article} onRead={setSelectedArticle} />
                 </div>
               ))}
             </div>
@@ -517,11 +631,25 @@ export default function BlogPage() {
             </form>
           )}
 
+          {subscribeError && (
+            <p className="mt-3 text-red-400 text-xs font-medium" style={{ fontFamily: 'Work Sans, sans-serif' }}>
+              ⚠️ {subscribeError}
+            </p>
+          )}
+
           <p className="mt-4 text-blue-100/40 text-xs" style={{ fontFamily: 'Work Sans, sans-serif' }}>
             No spam, ever. Unsubscribe anytime. We respect your privacy and will never share your email.
           </p>
         </div>
       </section>
+
+      {/* Article Detail Modal */}
+      {selectedArticle && (
+        <ArticleModal
+          article={selectedArticle}
+          onClose={() => setSelectedArticle(null)}
+        />
+      )}
     </>
   );
 }

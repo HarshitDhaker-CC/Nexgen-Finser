@@ -6,6 +6,8 @@ import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
 import ComplianceBanner from "@/components/layout/ComplianceBanner";
 import BackToTop from "@/components/layout/BackToTop";
 
+import { BUSINESS_PHONE, BUSINESS_EMAIL, BUSINESS_ADDRESS } from "@/lib/constants";
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -121,14 +123,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 "AMFI-registered Mutual Fund Distributor in Kota, Rajasthan. We help investors build long-term wealth through mutual fund distribution, SIP planning, and goal-based investing.",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "123 Finance Square",
-                addressLocality: "Kota",
-                addressRegion: "Rajasthan",
-                postalCode: "324001",
-                addressCountry: "IN",
+                streetAddress: BUSINESS_ADDRESS.street,
+                addressLocality: BUSINESS_ADDRESS.city,
+                addressRegion: BUSINESS_ADDRESS.state,
+                postalCode: BUSINESS_ADDRESS.postalCode,
+                addressCountry: BUSINESS_ADDRESS.country,
               },
-              telephone: "+91-98765-43210",
-              email: "info@nexgenfinser.com",
+              telephone: BUSINESS_PHONE,
+              email: BUSINESS_EMAIL,
               founder: {
                 "@type": "Person",
                 name: "Manoj Dhakar",
@@ -151,9 +153,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body suppressHydrationWarning>
+        <a href="#main-content" className="skip-to-content">
+          Skip to main content
+        </a>
         <ComplianceBanner />
         <Navbar />
-        <main>{children}</main>
+        <main id="main-content">{children}</main>
         <Footer />
         <WhatsAppFloat />
         <BackToTop />

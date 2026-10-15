@@ -147,7 +147,7 @@ export default function FAQSection() {
           style={{ textAlign: 'center', marginTop: '3rem' }}
         >
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', marginBottom: '1.25rem' }}>
-            Have more questions? We're happy to help.
+            Have more questions? We&apos;re happy to help.
           </p>
           <a href="/contact" className="btn-primary">
             Talk to an Advisor

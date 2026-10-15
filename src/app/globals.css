@@ -57,6 +57,29 @@ body {
   line-height: 1.6;
 }
 
+/* ─── Accessibility ─────────────────────────────────────────────────── */
+.skip-to-content {
+  position: absolute;
+  top: -9999px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  background: var(--navy);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  transition: top 0.2s ease;
+}
+.skip-to-content:focus {
+  top: 1rem;
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 /* ─── Typography ────────────────────────────────────────────────────── */
 .font-serif { font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif; }
 .font-body  { font-family: 'Inter', 'Work Sans', sans-serif; }
@@ -427,6 +450,10 @@ h4, h5, h6 { font-family: 'Inter', sans-serif; }
 }
 
 @keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spin {
   to { transform: rotate(360deg); }
 }
 
@@ -880,11 +907,6 @@ h4, h5, h6 { font-family: 'Inter', sans-serif; }
 
   /* WhatsApp float: reposition for mobile */
   .whatsapp-float { width: 50px; height: 50px; bottom: 1.25rem; left: 1.25rem; }
-
-  /* Shimmer: reduce motion */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; }
-  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -924,14 +946,15 @@ h4, h5, h6 { font-family: 'Inter', sans-serif; }
   body { font-size: 12pt; }
 }
 
+/* ─── Reduced motion (all viewports) ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
 /* ─── Lazy-load image fade-in ────────────────────────────────────────── */
-img[loading="lazy"] { opacity: 0; transition: opacity 0.4s ease; }
-img[loading="lazy"].loaded { opacity: 1; }
+img[loading="lazy"] { opacity: 1; transition: opacity 0.4s ease; }
 
 /* ─── Hero Floating Cards: Hide on Mobile ─────────────────────────────── */
 @media (max-width: 768px) {
   .hero-cards-col { display: none !important; }
 }
-
-/* ─── Compliance bar (legacy - hidden in favour of ComplianceBanner) ──── */
-.compliance-bar { display: none; }

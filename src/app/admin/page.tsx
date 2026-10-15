@@ -252,6 +252,7 @@ function PasswordGate({ onAuthenticated }: { onAuthenticated: () => void }) {
               />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
               >
@@ -354,17 +355,41 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   }, []);
 
   // Handle status update
-  const handleStatusUpdate = (id: string, status: LeadStatus) => {
-    updateLeadStatus(id, status);
-    loadLeads();
+  const handleStatusUpdate = async (id: string, status: LeadStatus) => {
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status }),
+      });
+      if (!res.ok) {
+        throw new Error('Server update failed');
+      }
+    } catch {
+      // Local fallback
+      updateLeadStatus(id, status);
+    }
+    await loadLeads();
     showToast(`Status updated to "${status}"`);
   };
 
   // Handle delete
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (deleteConfirm === id) {
-      deleteLead(id);
-      loadLeads();
+      try {
+        const res = await fetch('/api/leads', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        if (!res.ok) {
+          throw new Error('Server delete failed');
+        }
+      } catch {
+        // Local fallback
+        deleteLead(id);
+      }
+      await loadLeads();
       setDeleteConfirm(null);
       showToast('Lead deleted successfully');
     } else {
@@ -472,7 +497,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </div>
       </header>
 
-      <main className="container-custom py-8 space-y-8">
+      <div className="container-custom py-8 space-y-8">
         {/* ── Stats Row ──────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
@@ -569,7 +594,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               {/* Export button */}
               <button
                 onClick={() => {
-                  exportLeadsCSV();
+                  exportLeadsCSV(leads);
                   showToast('CSV export started!');
                 }}
                 className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-all duration-200"
@@ -798,7 +823,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         >
           Leads are synced from server storage + this browser&apos;s localStorage. Export CSV regularly as a backup.
         </p>
-      </main>
+      </div>
     </div>
   );
 }
@@ -808,19 +833,31 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
 
-  // Check sessionStorage on mount
+  // Check server session cookie on mount
   useEffect(() => {
-    try {
-      const stored = sessionStorage.getItem(SESSION_KEY);
-      setAuthenticated(stored === 'true');
-    } catch {
-      setAuthenticated(false);
+    async function checkSession() {
+      try {
+        const res = await fetch('/api/admin/verify');
+        if (res.ok) {
+          setAuthenticated(true);
+        } else {
+          setAuthenticated(false);
+        }
+      } catch {
+        setAuthenticated(false);
+      }
     }
+    checkSession();
   }, []);
 
   const handleAuthenticated = () => setAuthenticated(true);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST' });
+    } catch {
+      // ignore
+    }
     try {
       sessionStorage.removeItem(SESSION_KEY);
     } catch {

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Phone, Mail, MapPin, MessageCircle, Clock, CheckCircle2, Send } from "lucide-react";
 import { addLead, type LeadType } from "@/lib/storage";
+import { BUSINESS_PHONE, BUSINESS_PHONE_RAW, BUSINESS_EMAIL, BUSINESS_ADDRESS } from "@/lib/constants";
 
 interface ToastState { message: string; visible: boolean }
 
@@ -28,42 +29,76 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
   const [values, setValues] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
+    const name = (values.name || '').trim();
+    const phone = (values.phone || '').trim();
+
+    if (!name || !phone) {
+      setError('Name and phone number are required.');
+      return;
+    }
+
+    if (phone.replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid 10-digit phone number.');
+      return;
+    }
+
     setLoading(true);
+
     try {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type,
-          name: values.name || '',
-          phone: values.phone || '',
-          email: values.email,
+          name,
+          phone,
+          email: values.email?.trim() || undefined,
           message: Object.entries(values)
             .filter(([k]) => !['name', 'phone', 'email'].includes(k))
             .map(([k, v]) => `${k}: ${v}`)
             .join(' | '),
         }),
       });
-      if (!res.ok) throw new Error('API failed');
-    } catch {
-      addLead({
-        type,
-        name: values.name || '',
-        phone: values.phone || '',
-        email: values.email,
-        message: Object.entries(values)
-          .filter(([k]) => !['name', 'phone', 'email'].includes(k))
-          .map(([k, v]) => `${k}: ${v}`)
-          .join(' | '),
-      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Unable to submit your request. Please try again.');
+      }
+
+      setSubmitted(true);
+      setError(null);
+      onSuccess(`Thank you! We'll contact you within 24 hours.`);
+      setTimeout(() => { setSubmitted(false); setValues({}); }, 4000);
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : 'Network error';
+      // Local backup attempt
+      try {
+        addLead({
+          type,
+          name,
+          phone,
+          email: values.email?.trim() || undefined,
+          message: Object.entries(values)
+            .filter(([k]) => !['name', 'phone', 'email'].includes(k))
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(' | '),
+        });
+      } catch {
+        // ignore
+      }
+      setError(errMsg.includes('fetch') || errMsg.includes('Network')
+        ? 'Connection error. A backup was saved, but please also WhatsApp or call us directly.'
+        : errMsg);
+    } finally {
+      setLoading(false);
     }
-    setSubmitted(true);
-    onSuccess(`✅ Thank you! We'll contact you within 24 hours.`);
-    setLoading(false);
-    setTimeout(() => { setSubmitted(false); setValues({}); }, 4000);
   };
 
   return (
@@ -85,10 +120,15 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
       <div style={{ padding: "2rem" }}>
         <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.375rem" }}>{title}</h3>
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>{subtitle}</p>
+        {error && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '0.75rem', color: '#dc2626', fontSize: '0.8125rem', marginBottom: '1rem', lineHeight: 1.4 }}>
+            <span>⚠️ {error}</span>
+          </div>
+        )}
         {submitted ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "2rem 0", gap: "0.75rem" }}>
             <CheckCircle2 size={40} style={{ color: "var(--emerald)" }} />
-            <p style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 600, color: "var(--navy)", textAlign: "center" }}>Request submitted! We'll be in touch soon.</p>
+            <p style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 600, color: "var(--navy)", textAlign: "center" }}>Request submitted! We&apos;ll be in touch soon.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -151,9 +191,9 @@ export default function ContactPage() {
   const { toast, showToast } = useToast();
 
   const contactMethods = [
-    { icon: Phone, label: "Call Us", value: "+91-98765-43210", href: "tel:+919876543210", color: "var(--navy)" },
-    { icon: MessageCircle, label: "WhatsApp", value: "+91-98765-43210", href: "https://wa.me/919876543210", color: "#25D366" },
-    { icon: Mail, label: "Email Us", value: "info@nexgenfinser.com", href: "mailto:info@nexgenfinser.com", color: "var(--gold-dark)" },
+    { icon: Phone, label: "Call Us", value: BUSINESS_PHONE, href: `tel:${BUSINESS_PHONE_RAW}`, color: "var(--navy)" },
+    { icon: MessageCircle, label: "WhatsApp", value: BUSINESS_PHONE, href: `https://wa.me/${BUSINESS_PHONE_RAW}`, color: "#25D366" },
+    { icon: Mail, label: "Email Us", value: BUSINESS_EMAIL, href: `mailto:${BUSINESS_EMAIL}`, color: "var(--gold-dark)" },
   ];
 
   const [formState, setFormState] = useState({ name: "", phone: "", email: "", service: "", message: "" });
@@ -162,6 +202,20 @@ export default function ContactPage() {
 
   const handleMainForm = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const name = formState.name.trim();
+    const phone = formState.phone.trim();
+
+    if (!name || !phone) {
+      showToast("⚠️ Name and phone number are required.");
+      return;
+    }
+
+    if (phone.replace(/\D/g, '').length < 10) {
+      showToast("⚠️ Please enter a valid 10-digit phone number.");
+      return;
+    }
+
     setMainFormLoading(true);
     try {
       const res = await fetch('/api/leads', {
@@ -169,20 +223,41 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: 'callback',
-          name: formState.name,
-          phone: formState.phone,
-          email: formState.email,
-          message: `Service: ${formState.service}. ${formState.message}`,
+          name,
+          phone,
+          email: formState.email.trim() || undefined,
+          message: `Service: ${formState.service}. ${formState.message.trim()}`,
         }),
       });
-      if (!res.ok) throw new Error('API failed');
-    } catch {
-      addLead({ type: "callback", name: formState.name, phone: formState.phone, email: formState.email, message: `Service: ${formState.service}. ${formState.message}` });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Failed to submit form. Please try again.');
+      }
+
+      setFormSubmitted(true);
+      showToast("Message sent! We'll reach out within 24 hours.");
+      setTimeout(() => { setFormSubmitted(false); setFormState({ name: "", phone: "", email: "", service: "", message: "" }); }, 5000);
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : 'Network error';
+      try {
+        addLead({
+          type: "callback",
+          name,
+          phone,
+          email: formState.email.trim() || undefined,
+          message: `Service: ${formState.service}. ${formState.message.trim()}`
+        });
+      } catch {
+        // ignore
+      }
+      showToast(errMsg.includes('fetch') || errMsg.includes('Network')
+        ? "⚠️ Network error. A local backup was saved. Please call or WhatsApp us directly."
+        : `⚠️ ${errMsg}`);
+    } finally {
+      setMainFormLoading(false);
     }
-    setFormSubmitted(true);
-    showToast("✅ Message sent! We'll reach out within 24 hours.");
-    setMainFormLoading(false);
-    setTimeout(() => { setFormSubmitted(false); setFormState({ name: "", phone: "", email: "", service: "", message: "" }); }, 5000);
   };
 
   return (
@@ -282,10 +357,10 @@ export default function ContactPage() {
               <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--navy)", marginBottom: "1.5rem", borderBottom: "2px solid rgba(200,167,93,0.2)", paddingBottom: "0.75rem" }}>Office Details</h3>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
                 {[
-                  { icon: MapPin, label: "Address", value: "123 Finance Square, Kota, Rajasthan 324001" },
+                  { icon: MapPin, label: "Address", value: BUSINESS_ADDRESS.full },
                   { icon: Clock, label: "Working Hours", value: "Mon – Sat: 9:00 AM – 7:00 PM\nSunday: By Appointment Only" },
-                  { icon: Phone, label: "Phone", value: "+91-98765-43210" },
-                  { icon: Mail, label: "Email", value: "info@nexgenfinser.com" },
+                  { icon: Phone, label: "Phone", value: BUSINESS_PHONE },
+                  { icon: Mail, label: "Email", value: BUSINESS_EMAIL },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
                     <div style={{ width: 36, height: 36, background: "rgba(200,167,93,0.1)", borderRadius: "0.5rem", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: "0.125rem" }}>
