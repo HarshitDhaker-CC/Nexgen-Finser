@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AMFI_ARN } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -27,22 +28,22 @@ export default function PrivacyPolicyPage() {
             {[
               {
                 title: '1. Information We Collect',
-                content: `We collect personal information that you voluntarily provide when you fill out our consultation forms, contact forms, or request a callback. This may include:
+                content: `We collect personal information that you voluntarily provide when you fill out our inquiry forms, contact forms, or request a callback. This may include:
 • Full name
 • Phone number
 • Email address
-• Investment-related queries and preferences
+• Investment-related queries and financial goals
 • Any other information you choose to share
 
-We also collect non-personal data through website analytics (page visits, browser type, etc.) to improve our services.`,
+We also collect non-personal data through website analytics (page visits, browser type, etc.) to improve our website experience.`,
               },
               {
                 title: '2. How We Use Your Information',
                 content: `The information we collect is used to:
 • Contact you regarding your mutual fund distribution enquiry
-• Provide personalised mutual fund distribution services
-• Send relevant information about mutual funds, SIPs, and investment strategies
-• Comply with regulatory requirements (AMFI/SEBI)
+• Provide mutual fund distribution and execution support
+• Send relevant educational information about mutual funds, SIPs, and market updates
+• Comply with statutory and regulatory record-keeping requirements (AMFI/SEBI)
 • Improve our website and services
 
 We will never sell, trade, or rent your personal information to third parties.`,
@@ -63,17 +64,17 @@ Calculator inputs entered in the Wealth Projection Studio are stored only in you
               },
               {
                 title: '6. AMFI/SEBI Regulatory Compliance',
-                content: `As an AMFI Registered Mutual Fund Distributor (ARN-XXXXXX), we are required to maintain certain client records as per SEBI and AMFI regulations. Such records are maintained in strict confidence and used only for regulatory compliance purposes.`,
+                content: `As an AMFI-registered Mutual Fund Distributor (${AMFI_ARN}), we are required to maintain certain client transaction and communication records as mandated by SEBI and AMFI regulations. Such records are maintained in strict confidence and used only for statutory and regulatory compliance purposes.`,
               },
               {
                 title: '7. Your Rights',
                 content: `You have the right to:
 • Request access to the personal data we hold about you
 • Request correction of inaccurate data
-• Request deletion of your data (subject to regulatory requirements)
-• Opt out of marketing communications at any time
+• Request deletion of your data (subject to statutory and regulatory record-retention requirements)
+• Opt out of informational communications at any time
 
-To exercise these rights, please contact us at info@nexgenfinser.com.`,
+To exercise these rights, please contact us at nexgenfinser@gmail.com.`,
               },
               {
                 title: '8. Children\'s Privacy',

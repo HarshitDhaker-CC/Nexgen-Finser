@@ -181,21 +181,23 @@ function SliderInput({
                 id={`tip-${testIdSlider}`}
                 role="tooltip"
                 style={{
-                position: 'absolute',
-                bottom: '120%',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                background: '#0B1F3A',
-                color: 'white',
-                padding: '0.5rem 0.75rem',
-                borderRadius: '0.5rem',
-                fontSize: '0.75rem',
-                whiteSpace: 'nowrap',
-                border: '1px solid rgba(200,167,93,0.3)',
-                zIndex: 20,
-                boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
-                fontFamily: "'Inter', sans-serif",
-              }}>
+                  position: 'absolute',
+                  bottom: '120%',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  background: '#0B1F3A',
+                  color: 'white',
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: '0.5rem',
+                  fontSize: '0.75rem',
+                  maxWidth: '220px',
+                  width: 'max-content',
+                  whiteSpace: 'normal',
+                  border: '1px solid rgba(200,167,93,0.3)',
+                  zIndex: 20,
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
+                  fontFamily: "'Inter', sans-serif",
+                }}>
                 {tooltip}
                 <div style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '5px solid #0B1F3A' }} />
               </div>
@@ -600,7 +602,7 @@ export default function WealthStudioPage() {
                 <div style={{
                   background: 'linear-gradient(160deg, #0B1F3A 0%, #132d54 100%)',
                   borderRadius: '1.25rem',
-                  padding: '1.75rem',
+                  padding: 'clamp(1rem, 4vw, 1.75rem)',
                   border: '1px solid rgba(200,167,93,0.15)',
                   boxShadow: '0 8px 32px rgba(11,31,58,0.15)',
                 }}>
@@ -720,7 +722,7 @@ export default function WealthStudioPage() {
                 <div style={{
                   background: 'linear-gradient(160deg, #063328 0%, #0a4a3e 100%)',
                   borderRadius: '1.25rem',
-                  padding: '1.75rem',
+                  padding: 'clamp(1rem, 4vw, 1.75rem)',
                   border: '1px solid rgba(16,185,129,0.15)',
                   boxShadow: '0 8px 32px rgba(6,51,40,0.2)',
                 }}>
@@ -840,14 +842,14 @@ export default function WealthStudioPage() {
                 <div style={{
                   background: 'linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%)',
                   borderRadius: '1rem',
-                  padding: '1.25rem 1.75rem',
+                  padding: '1rem clamp(0.75rem, 3vw, 1.75rem)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: '1rem',
                 }}>
-                  <div style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 'clamp(1rem, 3vw, 2.5rem)', flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: '0.6875rem', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
                         Total Returns
@@ -1139,7 +1141,7 @@ export default function WealthStudioPage() {
             </span>
           </div>
           <p style={{ color: 'rgba(255,255,255,0.35)', fontFamily: "'Inter', sans-serif", fontSize: '0.6875rem', maxWidth: 520, lineHeight: 1.5, textAlign: 'right' }}>
-            This projection is illustrative and does not guarantee actual returns. Investments are subject to market risks. Please read all scheme-related documents carefully.
+            Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Projections are purely illustrative based on user-entered mathematical assumptions and do not constitute an assurance, guarantee, or forecast of future returns. Nexgen Finser (AMFI ARN-351221).
           </p>
         </div>
       </div>

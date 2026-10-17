@@ -56,8 +56,8 @@ export default function SIPCalculatorPage() {
   const sliders = [
     { label: 'Monthly SIP Amount', value: sip, min: 500, max: 200000, step: 500, format: (v: number) => formatINR(v), onChange: setSip },
     { label: 'Investment Duration', value: years, min: 1, max: 40, step: 1, format: (v: number) => `${v} Yrs`, onChange: setYears },
-    { label: 'Expected Annual Return', value: rate, min: 6, max: 30, step: 0.5, format: (v: number) => `${v}%`, onChange: setRate },
-    { label: 'Annual SIP Step-Up', value: stepUp, min: 0, max: 30, step: 1, format: (v: number) => `${v}%`, onChange: setStepUp },
+    { label: 'Illustrative Annual Return (Assumed)', value: rate, min: 4, max: 18, step: 0.5, format: (v: number) => `${v}%`, onChange: setRate },
+    { label: 'Annual SIP Step-Up', value: stepUp, min: 0, max: 20, step: 1, format: (v: number) => `${v}%`, onChange: setStepUp },
   ];
 
   return (
@@ -90,7 +90,7 @@ export default function SIPCalculatorPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem', alignItems: 'start' }}>
 
             {/* Sliders Panel */}
-            <div style={{ background: 'var(--navy)', borderRadius: '1.5rem', padding: '2rem', boxShadow: '0 8px 40px rgba(11,31,58,0.25)' }}>
+            <div style={{ background: 'var(--navy)', borderRadius: '1.5rem', padding: 'clamp(1.25rem, 4vw, 2rem)', boxShadow: '0 8px 40px rgba(11,31,58,0.25)' }}>
               <h2 style={{ fontFamily: "'Playfair Display', serif", color: 'white', fontSize: '1.375rem', marginBottom: '1.75rem', fontWeight: 600 }}>
                 Adjust Parameters
               </h2>
@@ -115,7 +115,7 @@ export default function SIPCalculatorPage() {
                     step={s.step}
                     value={s.value}
                     onChange={(e) => s.onChange(Number(e.target.value))}
-                    style={{ width: '100%', accentColor: 'var(--gold)', height: '4px', cursor: 'pointer' }}
+                    style={{ width: '100%', accentColor: 'var(--gold)', height: '8px', cursor: 'pointer' }}
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.25rem' }}>
                     <span style={{ fontSize: '0.675rem', color: 'rgba(255,255,255,0.3)', fontFamily: 'Inter, sans-serif' }}>{s.format(s.min)}</span>
@@ -127,7 +127,7 @@ export default function SIPCalculatorPage() {
               {/* Quick reset */}
               <button
                 onClick={() => { setSip(10000); setYears(15); setRate(12); setStepUp(0); }}
-                style={{ width: '100%', padding: '0.625rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '0.625rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', letterSpacing: '0.04em', transition: 'all 0.2s ease' }}
+                style={{ width: '100%', minHeight: '44px', padding: '0.625rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '0.625rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', letterSpacing: '0.04em', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(200,167,93,0.1)'; (e.currentTarget as HTMLElement).style.color = 'var(--gold)'; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.06)'; (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.5)'; }}
               >
@@ -139,7 +139,7 @@ export default function SIPCalculatorPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
               {/* Metric Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))', gap: '1rem' }}>
                 {[
                   { label: 'Total Invested', value: formatINR(result.totalInvested), color: 'var(--navy)' },
                   { label: 'Estimated Returns', value: formatINR(returns), color: '#0f766e' },
@@ -160,7 +160,7 @@ export default function SIPCalculatorPage() {
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: "'Work Sans', sans-serif", letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '0.375rem' }}>
                       {m.label}
                     </div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: m.large ? 'clamp(1.5rem, 4vw, 2rem)' : '1.375rem', fontWeight: 700, color: m.color }}>
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: m.large ? 'clamp(1.5rem, 4vw, 2rem)' : 'clamp(1.125rem, 3vw, 1.375rem)', fontWeight: 700, color: m.color }}>
                       {m.value}
                     </div>
                   </div>
@@ -168,7 +168,7 @@ export default function SIPCalculatorPage() {
               </div>
 
               {/* Chart */}
-              <div style={{ background: 'white', borderRadius: '1rem', padding: '1.5rem', border: '1px solid rgba(200,167,93,0.1)', boxShadow: '0 4px 20px rgba(11,31,58,0.06)' }}>
+              <div style={{ background: 'white', borderRadius: '1rem', padding: 'clamp(1rem, 3vw, 1.5rem)', border: '1px solid rgba(200,167,93,0.1)', boxShadow: '0 4px 20px rgba(11,31,58,0.06)' }}>
                 <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 700, color: 'var(--navy)', fontSize: '0.8rem', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                   Growth Projection
                 </div>
@@ -213,20 +213,20 @@ export default function SIPCalculatorPage() {
               {/* CTA */}
               <div style={{ background: 'linear-gradient(135deg, #070f1e, var(--navy))', borderRadius: '1rem', padding: '1.5rem', textAlign: 'center' }}>
                 <p style={{ color: 'rgba(255,255,255,0.7)', fontFamily: "'Work Sans', sans-serif", fontSize: '0.9375rem', marginBottom: '1rem', lineHeight: 1.6 }}>
-                  Ready to start this SIP? Get personalized fund recommendations from an expert.
+                  Ready to start this SIP? Connect with our team to explore suitable mutual fund schemes.
                 </p>
                 <Link
                   href="/contact"
                   className="btn-gold"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
                 >
-                  Plan this SIP with an Expert <ArrowRight size={16} />
+                  Start This SIP With Us <ArrowRight size={16} />
                 </Link>
               </div>
 
               {/* Disclaimer */}
               <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center', fontFamily: 'Inter, sans-serif', lineHeight: 1.7 }}>
-                Disclaimer: These projections are illustrative only. Actual returns may vary. Mutual Fund investments are subject to market risks. Please read all scheme-related documents carefully before investing.
+                Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Projections shown are purely illustrative based on user-entered mathematical assumptions and do not constitute an assurance, guarantee, or forecast of actual future returns. Nexgen Finser is an AMFI-registered Mutual Fund Distributor (ARN-351221).
               </p>
             </div>
           </div>

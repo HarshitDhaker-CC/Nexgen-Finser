@@ -905,8 +905,46 @@ h4, h5, h6 { font-family: 'Inter', sans-serif; }
   /* Section label: smaller on mobile */
   .section-label { font-size: 0.6875rem; padding: 0.3rem 0.875rem; }
 
-  /* WhatsApp float: reposition for mobile */
-  .whatsapp-float { width: 50px; height: 50px; bottom: 1.25rem; left: 1.25rem; }
+  /* Floating Widgets: Desktop Coordinates */
+  .whatsapp-float-widget {
+    bottom: 24px;
+    right: 24px;
+  }
+  .whatsapp-float-widget .whatsapp-main-btn {
+    width: 56px;
+    height: 56px;
+  }
+  .back-to-top-btn {
+    bottom: 90px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   BREAKPOINT: 640px — Small Tablet / Large Mobile
+══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .whatsapp-float-widget {
+    bottom: 16px !important;
+    right: 16px !important;
+  }
+  .whatsapp-float-widget .whatsapp-main-btn {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  .back-to-top-btn {
+    bottom: 72px !important;
+    right: 18px !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .hero-cta-row > a,
+  .hero-cta-row > button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -940,6 +978,23 @@ h4, h5, h6 { font-family: 'Inter', sans-serif; }
   }
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   BREAKPOINT: 340px — Compact Small Mobile (e.g. 320px)
+══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 340px) {
+  :root {
+    --container-px: 0.625rem;
+  }
+  .section-label {
+    font-size: 0.625rem !important;
+    padding: 0.25rem 0.625rem !important;
+  }
+  .btn-primary, .btn-gold, .btn-outline, .btn-outline-gold {
+    padding: 0.625rem 0.875rem !important;
+    font-size: 0.8125rem !important;
+  }
+}
+
 /* ─── Print ──────────────────────────────────────────────────────────── */
 @media print {
   .no-print { display: none !important; }
@@ -958,3 +1013,33 @@ img[loading="lazy"] { opacity: 1; transition: opacity 0.4s ease; }
 @media (max-width: 768px) {
   .hero-cards-col { display: none !important; }
 }
+
+/* ─── Navigation Responsive Utilities ────────────────────────────────── */
+.nav-desktop-menu {
+  display: none !important;
+}
+.nav-desktop-cta {
+  display: none !important;
+}
+.nav-mobile-hamburger {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 1024px) {
+  .nav-desktop-menu {
+    display: flex !important;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .nav-desktop-cta {
+    display: flex !important;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .nav-mobile-hamburger {
+    display: none !important;
+  }
+}
+

@@ -1,6 +1,5 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Nexgen Finser — Production .gitignore
+# Dependencies
 /node_modules
 /.pnp
 .pnp.*
@@ -10,35 +9,65 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Environment files and secrets
+.env
+.env*.local
+.env.development
+.env.test
+.env.production
+!.env.example
 
-# next.js
+# Next.js and build outputs
 /.next/
 /out/
-
-# production
 /build
+/dist
+*.tsbuildinfo
+next-env.d.ts
 
-# misc
-.DS_Store
-*.pem
+# Testing and coverage
+/coverage
+/.nyc_output
 
-# debug
+# Local data & lead storage (protect customer personal data)
+/data/
+data/*.json
+!data/.gitkeep
+
+# Vercel and framework caches
+.vercel
+.turbo/
+.parcel-cache/
+
+# Debug and runtime logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
 
-# vercel
-.vercel
+# Editor and IDE configurations
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# local data / lead storage
-/data/
+# Temporary and backup files
+*.bak
+*.tmp
+*.swp
+*.pem

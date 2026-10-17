@@ -11,7 +11,7 @@ const FAQS = [
   },
   {
     q: 'Is my money safe with Nexgen Finser?',
-    a: 'Your money is invested directly in SEBI-regulated mutual funds — the AMC (Asset Management Company) holds your funds, not us. We are AMFI-registered distributors (ARN holders). All investments carry market risk, but your capital is protected by stringent SEBI regulations.',
+    a: 'Your money is invested directly in mutual funds managed by SEBI-registered Asset Management Companies (AMCs) and held by independent custodians. We operate as an AMFI-registered Mutual Fund Distributor (ARN-351221). While all mutual fund investments are subject to market risks and capital is not guaranteed, fund assets are strictly segregated from distributor and AMC operational funds.',
   },
   {
     q: 'How do I track my portfolio?',
@@ -22,8 +22,8 @@ const FAQS = [
     a: 'As an AMFI-registered Mutual Fund Distributor, we earn trail commissions from AMCs on regular mutual fund plans. No direct fee is charged to you as an investor. Any distribution-related charges are disclosed to you upfront and in writing before engagement. Nexgen Finser is not a SEBI Registered Investment Adviser and does not charge investment advisory fees.',
   },
   {
-    q: 'Can I get a free portfolio review?',
-    a: 'Yes! We offer complimentary portfolio reviews for new and existing investors. Use the form on this page or WhatsApp us directly. Our advisor will analyze your existing holdings, identify gaps, and suggest rebalancing opportunities — at no cost.',
+    q: 'Can I get assistance reviewing my existing portfolio?',
+    a: 'Yes. We provide mutual fund holding review and assistance for existing and prospective investors. Our distribution team will review your scheme holdings, assess category allocation, and discuss rebalancing options in alignment with your risk profile. As an AMFI-registered distributor, our guidance is incidental to mutual fund distribution.',
   },
 ];
 
@@ -46,7 +46,7 @@ function FAQItem({ q, a, isOpen, onToggle }: { q: string; a: string; isOpen: boo
           width: '100%', textAlign: 'left',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           gap: '1rem',
-          padding: '1.25rem 1.5rem',
+          padding: '1.125rem clamp(1rem, 3vw, 1.5rem)',
           background: 'none', border: 'none', cursor: 'pointer',
           fontFamily: "'Work Sans', sans-serif",
           fontWeight: 600,
@@ -80,7 +80,7 @@ function FAQItem({ q, a, isOpen, onToggle }: { q: string; a: string; isOpen: boo
             style={{ overflow: 'hidden' }}
           >
             <div style={{
-              padding: '0 1.5rem 1.25rem',
+              padding: '0 clamp(1rem, 3vw, 1.5rem) 1.25rem',
               color: 'var(--text-secondary)',
               fontFamily: 'Inter, sans-serif',
               fontSize: '0.9375rem',
@@ -150,7 +150,7 @@ export default function FAQSection() {
             Have more questions? We&apos;re happy to help.
           </p>
           <a href="/contact" className="btn-primary">
-            Talk to an Advisor
+            Speak With Our Team
           </a>
         </motion.div>
       </div>

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | Free Portfolio Review — Nexgen Finser, Kota',
-  description: 'Book a free portfolio review with Nexgen Finser, Kota. Call, WhatsApp, or fill the form. AMFI-registered Mutual Fund Distributor — expert SIP and retirement planning in Rajasthan.',
+  title: 'Contact Us | Mutual Fund Assistance — Nexgen Finser, Kota',
+  description: 'Connect with Nexgen Finser in Kota, Rajasthan. Call, WhatsApp, or request mutual fund assistance from Manoj Dhakar, AMFI-registered Mutual Fund Distributor (ARN-351221).',
   alternates: { canonical: 'https://nexgenfinser.com/contact' },
   openGraph: {
-    title: 'Contact Nexgen Finser | Free Portfolio Review',
-    description: 'Book a free portfolio review with Manoj Dhakar, AMFI-registered Mutual Fund Distributor, in Kota, Rajasthan.',
+    title: 'Contact Nexgen Finser | AMFI-registered Mutual Fund Distributor',
+    description: 'Get in touch with Manoj Dhakar, AMFI-registered Mutual Fund Distributor (ARN-351221), in Kota, Rajasthan.',
     url: 'https://nexgenfinser.com/contact',
   },
 };

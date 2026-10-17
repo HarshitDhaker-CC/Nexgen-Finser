@@ -1,7 +1,17 @@
 "use client";
 import Link from "next/link";
 import { Phone, Mail, MapPin, MessageCircle, Shield, ArrowRight } from "lucide-react";
-import { AMFI_ARN, AMFI_TAGLINE, BUSINESS_PHONE, BUSINESS_EMAIL, BUSINESS_ADDRESS, BUSINESS_PHONE_RAW } from "@/lib/constants";
+import {
+  AMFI_ARN,
+  AMFI_TAGLINE,
+  BUSINESS_PHONE,
+  BUSINESS_EMAIL,
+  BUSINESS_ADDRESS,
+  BUSINESS_PHONE_RAW,
+  SEBI_SCORES_URL,
+  SMART_ODR_URL,
+} from "@/lib/constants";
+import SocialMediaButtons from "@/components/common/SocialMediaButtons";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -44,11 +54,11 @@ export default function Footer() {
             Ready to Transform Your Financial Future?
           </h2>
           <p style={{ color: "rgba(255,255,255,0.65)", maxWidth: "500px", margin: "0 auto 2rem", fontSize: "1.0625rem" }}>
-            Schedule a free portfolio review with our AMFI-registered Mutual Fund Distributor today.
+            Connect with our AMFI-registered Mutual Fund Distributor for scheme review and assistance.
           </p>
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
             <Link href="/contact" className="btn-gold">
-              Free Portfolio Review <ArrowRight size={16} />
+              Request Portfolio Review <ArrowRight size={16} />
             </Link>
             <a
               href={`https://wa.me/${BUSINESS_PHONE_RAW}`}
@@ -121,49 +131,8 @@ export default function Footer() {
               <p style={{ fontSize: "0.875rem", lineHeight: 1.7, color: "rgba(255,255,255,0.55)", marginBottom: "1.5rem" }}>
                 Nexgen Finser is an AMFI-registered Mutual Fund Distributor specialising in SIP planning, ELSS tax saving, and goal-based wealth creation through mutual funds in Kota, Rajasthan.
               </p>
-              <div style={{ display: "flex", gap: "0.75rem" }}>
-                {[
-                  { id: "fb", label: "Facebook", href: "https://www.facebook.com" },
-                  { id: "in", label: "LinkedIn", href: "https://www.linkedin.com" },
-                  { id: "yt", label: "YouTube", href: "https://www.youtube.com" },
-                  { id: "tw", label: "Twitter / X", href: "https://x.com" },
-                ].map(({ id, label, href }) => (
-                  <a
-                    key={id}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Visit our ${label} page`}
-                    style={{
-                      width: 36,
-                      height: 36,
-                      background: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      borderRadius: "50%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "rgba(255,255,255,0.5)",
-                      fontSize: "0.6875rem",
-                      fontWeight: 700,
-                      textDecoration: "none",
-                      textTransform: "uppercase",
-                      transition: "all 0.2s",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.background = "rgba(200,167,93,0.15)";
-                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(200,167,93,0.4)";
-                      (e.currentTarget as HTMLElement).style.color = "var(--gold)";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.06)";
-                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.1)";
-                      (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.5)";
-                    }}
-                  >
-                    {id}
-                  </a>
-                ))}
+              <div style={{ marginTop: '0.5rem' }}>
+                <SocialMediaButtons theme="dark" size="default" align="left" showStatusNotice={true} />
               </div>
             </div>
 
@@ -186,34 +155,65 @@ export default function Footer() {
                 { label: "About Nexgen Finser", href: "/about" },
                 { label: "Our Services", href: "/services" },
                 { label: "Wealth Projection Studio", href: "/tools/wealth-studio" },
+                { label: "SIP Calculator", href: "/tools/sip-calculator" },
                 { label: "Knowledge Center", href: "/blog" },
                 { label: "Resources & Forms", href: "/resources" },
+                { label: "Investor Grievance Redressal", href: "/terms#grievance" },
+                { label: "SEBI SCORES Portal", href: SEBI_SCORES_URL, external: true },
+                { label: "SMART ODR Portal", href: SMART_ODR_URL, external: true },
                 { label: "Contact Us", href: "/contact" },
-                { label: "Admin Portal", href: "/admin" },
               ].map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  style={{
-                    display: "block",
-                    padding: "0.3rem 0",
-                    fontSize: "0.875rem",
-                    color: "rgba(255,255,255,0.55)",
-                    textDecoration: "none",
-                    transition: "color 0.2s",
-                    borderBottom: "1px solid rgba(255,255,255,0.04)",
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = "var(--gold)";
-                    (e.currentTarget as HTMLElement).style.paddingLeft = "6px";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.55)";
-                    (e.currentTarget as HTMLElement).style.paddingLeft = "0";
-                  }}
-                >
-                  {link.label}
-                </Link>
+                link.external ? (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "block",
+                      padding: "0.3rem 0",
+                      fontSize: "0.875rem",
+                      color: "rgba(255,255,255,0.55)",
+                      textDecoration: "none",
+                      transition: "color 0.2s",
+                      borderBottom: "1px solid rgba(255,255,255,0.04)",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.color = "var(--gold)";
+                      (e.currentTarget as HTMLElement).style.paddingLeft = "6px";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.55)";
+                      (e.currentTarget as HTMLElement).style.paddingLeft = "0";
+                    }}
+                  >
+                    {link.label} ↗
+                  </a>
+                ) : (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    style={{
+                      display: "block",
+                      padding: "0.3rem 0",
+                      fontSize: "0.875rem",
+                      color: "rgba(255,255,255,0.55)",
+                      textDecoration: "none",
+                      transition: "color 0.2s",
+                      borderBottom: "1px solid rgba(255,255,255,0.04)",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.color = "var(--gold)";
+                      (e.currentTarget as HTMLElement).style.paddingLeft = "6px";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.55)";
+                      (e.currentTarget as HTMLElement).style.paddingLeft = "0";
+                    }}
+                  >
+                    {link.label}
+                  </Link>
+                )
               ))}
             </div>
 
@@ -321,7 +321,7 @@ export default function Footer() {
                   {AMFI_ARN}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)", marginTop: "0.25rem" }}>
-                  SEBI Compliant Distributor
+                  AMFI Code of Conduct Compliant
                 </div>
               </div>
             </div>
@@ -335,15 +335,19 @@ export default function Footer() {
                 background: "rgba(255,255,255,0.04)",
                 border: "1px solid rgba(255,255,255,0.06)",
                 borderRadius: "0.625rem",
-                padding: "1rem 1.25rem",
+                padding: "1.25rem 1.5rem",
                 marginBottom: "1.5rem",
-                fontSize: "11px",
-                lineHeight: 1.65,
-                color: "rgba(255,255,255,0.35)",
+                fontSize: "12px",
+                lineHeight: 1.7,
+                color: "rgba(255,255,255,0.45)",
               }}
             >
-              <strong style={{ color: "rgba(255,255,255,0.5)", display: "block", marginBottom: "0.375rem" }}>Important Disclosure</strong>
-              Nexgen Finser is an AMFI-registered Mutual Fund Distributor. ARN: {AMFI_ARN.replace('ARN-', '')}. Mutual Fund investments are subject to market risks. Read all scheme related documents carefully before investing. Past performance is not indicative of future returns. The information on this website is for educational purposes only and does not constitute investment advice. Registration granted by SEBI and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors. Returns shown in the Wealth Projection Studio are illustrative only and are not guaranteed. Nexgen Finser is not a SEBI Registered Investment Advisor.
+              <strong style={{ color: "rgba(255,255,255,0.75)", display: "block", marginBottom: "0.5rem", fontSize: "13px" }}>Regulatory Disclosures & Disclaimers</strong>
+              Nexgen Finser is an AMFI-registered Mutual Fund Distributor (ARN: {AMFI_ARN.replace('ARN-', '')}). Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not indicative of future returns. The information and tools on this website are provided strictly for educational and illustrative purposes and do not constitute investment advice, research, or personal financial recommendations. AMFI registration and NISM certification in no way guarantee the performance of the intermediary or provide any assurance of returns to investors. Projections shown in the Wealth Projection Studio and SIP Calculator are hypothetical mathematical models and are not guaranteed.
+              <br /><br />
+              <strong style={{ color: "rgba(255,255,255,0.65)" }}>Commission Disclosure (SEBI Circular SEBI/IMD/CIR No. 4/168230/09):</strong> Nexgen Finser receives trail commissions from Asset Management Companies (AMCs) for mutual fund distribution services. These commissions are paid by the AMC out of the scheme expense ratio in accordance with regulatory limits. Scheme-wise commission details across categories are available upon request. Nexgen Finser is NOT a SEBI-registered Investment Adviser (RIA) and does not charge direct advisory fees to investors.
+              <br /><br />
+              <strong style={{ color: "rgba(255,255,255,0.65)" }}>Investor Grievance Redressal & Online Dispute Resolution:</strong> If you have any complaint regarding our mutual fund distribution services, please contact us first at <a href={`mailto:${BUSINESS_EMAIL}`} style={{ color: "var(--gold)", textDecoration: "underline" }}>{BUSINESS_EMAIL}</a> or {BUSINESS_PHONE}. If the grievance remains unresolved, you may escalate to SEBI via the <a href="https://scores.sebi.gov.in" target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold)", textDecoration: "underline" }}>SEBI SCORES 2.0 Portal</a>. If still unsatisfied, you may initiate dispute resolution via the <a href="https://smartodr.in" target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold)", textDecoration: "underline" }}>SMART ODR Portal</a>.
             </div>
             <div
               style={{
@@ -357,10 +361,11 @@ export default function Footer() {
               <div style={{ fontSize: "0.8125rem", color: "rgba(255,255,255,0.35)" }}>
                 © {currentYear} Nexgen Finser. All rights reserved.
               </div>
-              <div style={{ display: "flex", gap: "1.5rem" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 1.25rem" }}>
                 {[
                   { label: "Privacy Policy", href: "/privacy-policy" },
                   { label: "Terms & Conditions", href: "/terms" },
+                  { label: "Grievances & ODR", href: "/terms#grievance" },
                   { label: "Resources", href: "/resources" },
                 ].map((link) => (
                   <Link

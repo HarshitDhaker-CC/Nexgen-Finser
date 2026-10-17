@@ -95,7 +95,7 @@ export default function LeadFormCard({ type, title, description, icon }: LeadFor
   }
 
   return (
-    <div style={{ background: 'white', borderRadius: '1.5rem', padding: '2.5rem', border: '1px solid rgba(200,167,93,0.15)', boxShadow: '0 4px 24px rgba(11,31,58,0.07)', display: 'flex', flexDirection: 'column', gap: '1.25rem', position: 'relative', overflow: 'hidden' }}>
+    <div style={{ background: 'white', borderRadius: '1.5rem', padding: 'clamp(1.25rem, 4vw, 2.5rem)', border: '1px solid rgba(200,167,93,0.15)', boxShadow: '0 4px 24px rgba(11,31,58,0.07)', display: 'flex', flexDirection: 'column', gap: '1.25rem', position: 'relative', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, var(--gold-dark), var(--gold-light))' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
         <div style={{ width: '52px', height: '52px', borderRadius: '0.875rem', background: 'rgba(11,31,58,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--navy)' }}>

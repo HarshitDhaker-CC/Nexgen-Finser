@@ -427,7 +427,7 @@ export default function AboutPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
                 {[
                   'Manoj Dhakar has spent over 15 years transforming the financial futures of families across Kota and Rajasthan. What began as a personal passion for financial literacy has evolved into Nexgen Finser — a trusted practice built on transparency, integrity, and genuine care for every client.',
-                  'Specializing in mutual fund distribution, SIP planning, and goal-based investing, Manoj brings a rare combination of deep technical expertise and empathetic advisory. He firmly believes that the right financial strategy, applied with patience, can unlock extraordinary wealth over time.',
+                  'Specializing in mutual fund distribution, SIP planning, and goal-based investing, Manoj brings a rare combination of deep technical expertise and empathetic guidance. He firmly believes that the right financial strategy, applied with patience, can unlock extraordinary wealth over time.',
                   'Having served over 2,000 families and structured 5,000+ SIPs, Manoj\'s methodology centres on understanding each family\'s unique goals before recommending any product. His expertise spans retirement corpus planning, children\'s education funding, ELSS tax optimisation, and goal-based wealth creation through mutual funds.',
                   'Based in Kota, Rajasthan, Manoj is deeply committed to elevating financial literacy in the region. He regularly conducts workshops and seminars, empowering everyday investors to make informed, confident decisions about their money and their future.',
                 ].map((para, i) => (
@@ -461,7 +461,7 @@ export default function AboutPage() {
                 <AnimatedStat value="15+" label="Years Experience" delay={0} />
                 <AnimatedStat value="2000+" label="Families Served" delay={100} />
                 <AnimatedStat value="5000+" label="SIPs Structured" delay={200} />
-                <AnimatedStat value="₹50+ Cr" label="AUM Managed" delay={300} />
+                <AnimatedStat value="₹50+ Cr" label="Mutual Fund AUM" delay={300} />
               </div>
 
               {/* Qualifications */}
@@ -1002,7 +1002,7 @@ export default function AboutPage() {
               lineHeight: 1.75,
             }}
           >
-            Schedule a free, no-obligation consultation with Manoj Dhakar and take the first step towards financial clarity and long-term wealth creation.
+            Connect with Manoj Dhakar to discuss your mutual fund investment goals and explore disciplined SIP strategies.
           </p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
@@ -1010,7 +1010,7 @@ export default function AboutPage() {
               className="btn-gold"
               style={{ fontSize: '1rem', padding: '0.9375rem 2.25rem' }}
             >
-              Schedule Free Consultation
+              Connect With Us
               <ArrowRight size={18} />
             </Link>
             <a
@@ -1054,7 +1054,7 @@ export default function AboutPage() {
             }}
           >
             {[
-              { icon: <Shield size={15} />, text: '100% Free Consultation' },
+              { icon: <Shield size={15} />, text: 'Client-Centric Approach' },
               { icon: <Users size={15} />, text: '2000+ Families Served' },
               { icon: <Award size={15} />, text: 'AMFI Registered' },
             ].map((item) => (

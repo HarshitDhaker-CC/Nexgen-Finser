@@ -117,7 +117,7 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 24px rgba(11,31,58,0.07)"; (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}
     >
       <div style={{ height: "4px", background: accentColor }} />
-      <div style={{ padding: "2rem" }}>
+      <div style={{ padding: "clamp(1.25rem, 4vw, 2rem)" }}>
         <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.375rem" }}>{title}</h3>
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>{subtitle}</p>
         {error && (
@@ -271,7 +271,7 @@ export default function ContactPage() {
             Get In Touch
           </h1>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "1.125rem", color: "rgba(255,255,255,0.65)", maxWidth: "480px", margin: "0 auto" }}>
-            Schedule your free portfolio review session with Manoj Dhakar today.
+            Connect with Manoj Dhakar to review your mutual fund goals today.
           </p>
         </div>
       </div>
@@ -300,7 +300,7 @@ export default function ContactPage() {
       <div className="container-custom" style={{ marginBottom: "4rem" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "2rem", alignItems: "start" }}>
           {/* Contact Form */}
-          <div style={{ background: "white", borderRadius: "1.25rem", padding: "2.5rem", boxShadow: "0 4px 24px rgba(11,31,58,0.07)", border: "1px solid rgba(11,31,58,0.06)" }}>
+          <div style={{ background: "white", borderRadius: "1.25rem", padding: "clamp(1.25rem, 4vw, 2.5rem)", boxShadow: "0 4px 24px rgba(11,31,58,0.07)", border: "1px solid rgba(11,31,58,0.06)" }}>
             <div style={{ borderLeft: "4px solid var(--gold)", paddingLeft: "1rem", marginBottom: "2rem" }}>
               <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>Send a Message</h2>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.875rem", color: "var(--text-secondary)" }}>We typically respond within a few hours</p>
@@ -344,7 +344,7 @@ export default function ContactPage() {
                   )}
                 </button>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.75rem", color: "var(--text-muted)", textAlign: "center" }}>
-                  Your information is secure. Mutual Fund investments are subject to market risks.
+                  Your information is secure. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.
                 </p>
               </form>
             )}
@@ -390,13 +390,13 @@ export default function ContactPage() {
       <div style={{ background: "var(--bg-light)", borderTop: "1px solid rgba(11,31,58,0.07)", padding: "4rem 0" }}>
         <div className="container-custom">
           <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-            <div className="section-label" style={{ display: "inline-flex", margin: "0 auto 1rem" }}>Free Services</div>
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--navy)" }}>Request a Free Consultation</h2>
-            <p style={{ fontFamily: "'Inter', sans-serif", color: "var(--text-secondary)", marginTop: "0.5rem" }}>Choose the service that suits your needs</p>
+            <div className="section-label" style={{ display: "inline-flex", margin: "0 auto 1rem" }}>Investor Assistance</div>
+            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--navy)" }}>Request Investor Assistance</h2>
+            <p style={{ fontFamily: "'Inter', sans-serif", color: "var(--text-secondary)", marginTop: "0.5rem" }}>Choose how our team can assist you with mutual funds</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.5rem" }}>
             <LeadFormCard
-              title="Free Callback Request"
+              title="Callback Request"
               subtitle="We'll call you at your preferred time"
               type="callback"
               accentColor="var(--navy)"
@@ -409,8 +409,8 @@ export default function ContactPage() {
               ]}
             />
             <LeadFormCard
-              title="Free Portfolio Review"
-              subtitle="Get expert analysis of your current investments"
+              title="Portfolio Holding Review"
+              subtitle="Review your mutual fund scheme holdings for goal alignment"
               type="portfolio_review"
               accentColor="var(--gold-dark)"
               onSuccess={showToast}
@@ -422,8 +422,8 @@ export default function ContactPage() {
               ]}
             />
             <LeadFormCard
-              title="Financial Health Check"
-              subtitle="Assess your complete financial wellness"
+              title="Goal Assessment"
+              subtitle="Evaluate mutual fund scheme allocation against your goals"
               type="health_check"
               accentColor="var(--emerald)"
               onSuccess={showToast}

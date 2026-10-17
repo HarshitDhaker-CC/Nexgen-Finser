@@ -73,7 +73,7 @@ const faqSchema = {
       name: "Is my money safe with Nexgen Finser?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Your money is invested directly in SEBI-regulated mutual funds — the AMC holds your funds, not us. We are AMFI-registered distributors. All investments carry market risk.",
+        text: "Your investments are processed directly through SEBI-registered Asset Management Companies (AMCs) and independent statutory custodians; Nexgen Finser never holds client funds. However, all mutual fund investments are subject to market risks, and NAVs fluctuate based on market conditions. Capital is not guaranteed.",
       },
     },
     {
@@ -81,7 +81,7 @@ const faqSchema = {
       name: "How do I track my portfolio?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "You receive a monthly CAS from CAMS/KFintech. We also provide quarterly review reports via email/WhatsApp.",
+        text: "You receive a monthly Consolidated Account Statement (CAS) directly from CAMS/KFintech or CDSL/NSDL. We also assist you with periodic holding statements.",
       },
     },
     {
@@ -89,15 +89,15 @@ const faqSchema = {
       name: "Do you charge any fee?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "As an AMFI-registered distributor, we earn trail commissions from AMCs on regular plans. No direct fee is charged to you. Any distribution-related charges are transparently disclosed upfront.",
+        text: "As an AMFI-registered distributor, we receive trail commissions directly from Asset Management Companies (AMCs) on regular mutual fund plans as per SEBI regulations. We do not charge any advisory fees to investors.",
       },
     },
     {
       "@type": "Question",
-      name: "Can I get a free portfolio review?",
+      name: "Can I request a review of my existing mutual fund holdings?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes! We offer complimentary portfolio reviews. Use the form on this page or WhatsApp us directly.",
+        text: "Yes. As an AMFI-registered distributor, we can review your existing mutual fund portfolio to help you evaluate asset allocation and alignment with your financial goals without any promotional obligation.",
       },
     },
   ],
@@ -120,7 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               url: "https://nexgenfinser.com",
               logo: "https://nexgenfinser.com/images/logo.png",
               description:
-                "AMFI-registered Mutual Fund Distributor in Kota, Rajasthan. We help investors build long-term wealth through mutual fund distribution, SIP planning, and goal-based investing.",
+                "AMFI-registered Mutual Fund Distributor in Kota, Rajasthan (ARN-351221). Assisting investors with mutual fund distribution, systematic investment plans (SIP), and goal-based portfolio allocation.",
               address: {
                 "@type": "PostalAddress",
                 streetAddress: BUSINESS_ADDRESS.street,
@@ -134,15 +134,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               founder: {
                 "@type": "Person",
                 name: "Manoj Dhakar",
-                jobTitle: "Founder, AMFI-registered Mutual Fund Distributor",
+                jobTitle: "Founder, AMFI-registered Mutual Fund Distributor (ARN-351221)",
               },
               areaServed: ["Kota", "Rajasthan", "India"],
               serviceType: [
                 "Mutual Fund Distribution",
-                "SIP Planning",
-                "Retirement Planning",
-                "ELSS Tax Saving",
-                "Goal-Based Investing",
+                "SIP Mutual Fund Facilitation",
+                "Retirement Goal Solutions",
+                "ELSS Tax Saving Mutual Funds",
+                "Goal-Based Mutual Fund Distribution",
               ],
             }),
           }}

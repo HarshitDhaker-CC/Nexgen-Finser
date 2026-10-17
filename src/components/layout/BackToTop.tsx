@@ -17,13 +17,10 @@ export default function BackToTop() {
     <button
       onClick={scrollToTop}
       aria-label="Back to top"
+      className="back-to-top-btn"
       style={{
         position: 'fixed',
-        bottom: '90px',
-        right: '24px',
         zIndex: 997,
-        width: 44,
-        height: 44,
         borderRadius: '50%',
         background: 'var(--navy)',
         border: '1.5px solid rgba(200,167,93,0.4)',

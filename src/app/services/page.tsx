@@ -299,7 +299,7 @@ const services: ServiceSection[] = [
     faqs: [
       {
         q: 'ELSS vs PPF — which is better for tax saving?',
-        a: 'ELSS offers a 3-year lock-in (vs PPF\'s 15 years) and potential for much higher equity-driven returns. PPF offers guaranteed, tax-free returns with lower risk. We typically recommend combining both for a balanced tax-saving strategy — ELSS for growth, PPF for guaranteed debt allocation.',
+        a: 'ELSS offers a 3-year lock-in (vs PPF\'s 15 years) and potential for higher equity-driven growth. PPF offers sovereign-backed, tax-free returns with lower volatility. We typically discuss combining both for a balanced tax-saving strategy — ELSS for long-term growth potential and PPF for sovereign debt stability.',
       },
       {
         q: 'What happens to my ELSS after the 3-year lock-in?',
@@ -339,7 +339,7 @@ const services: ServiceSection[] = [
         a: 'We cover the full spectrum: home down payment, children\'s education, wedding expenses, vehicle purchase, international travel, business capital, retirement, and legacy/estate planning. No goal is too big or too small — we plan for all of them systematically.',
       },
       {
-        q: 'How often will we review my financial plan?',
+        q: 'How often will we review my mutual fund portfolio?',
         a: 'We conduct formal review meetings twice a year — typically in April (start of financial year) and October. Additionally, we are available for ad-hoc consultations whenever there are major life events like a salary change, marriage, birth, or inheritance.',
       },
       {
@@ -369,7 +369,7 @@ function ServiceCard({ service, index }: { service: ServiceSection; index: numbe
       }}
     >
       {service.id === 'tax-saving' && <span id="elss" style={{ display: 'block', position: 'relative', top: '-80px', visibility: 'hidden' }} />}
-      {service.id === 'goal-planning' && <span id="wealth-management" style={{ display: 'block', position: 'relative', top: '-80px', visibility: 'hidden' }} />}
+      {service.id === 'goal-planning' && <span id="goal-investing" style={{ display: 'block', position: 'relative', top: '-80px', visibility: 'hidden' }} />}
       <div className="container-custom">
         {/* Service Header */}
         <div
@@ -886,7 +886,7 @@ export default function ServicesPage() {
               lineHeight: 1.75,
             }}
           >
-            Book your free consultation today. No obligations, no sales pressure — just genuine advice aligned with your goals.
+            Connect with our mutual fund distribution team today. No obligations, no sales pressure — just genuine guidance aligned with your goals.
           </p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
@@ -894,7 +894,7 @@ export default function ServicesPage() {
               className="btn-gold"
               style={{ fontSize: '1rem', padding: '0.9375rem 2.25rem' }}
             >
-              Book Free Consultation
+              Connect With Us
               <ArrowRight size={18} />
             </Link>
             <a

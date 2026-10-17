@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, ChevronDown, Phone } from "lucide-react";
@@ -20,7 +20,7 @@ const navLinks = [
       { label: "Tax Saving (ELSS)", href: "/services#tax-saving", desc: "Save up to ₹46,800 in taxes" },
       { label: "Child Education", href: "/services#child-education", desc: "Fund your child's future" },
       { label: "Goal-Based Planning", href: "/services#goal-planning", desc: "Investments with purpose" },
-      { label: "Portfolio Review", href: "/contact", desc: "Free expert review & consultation" },
+      { label: "Portfolio Review", href: "/contact", desc: "Holding review & goal alignment" },
       { label: "Wealth Creation", href: "/tools/wealth-studio", desc: "Interactive wealth projection studio" },
     ],
   },
@@ -41,7 +41,19 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>("/");
+  const desktopNavRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
+        setActiveDropdown(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 400, damping: 40 });
@@ -78,6 +90,17 @@ export default function Navbar() {
     if (isOpen) document.body.style.overflow = "hidden";
     else document.body.style.overflow = "";
     return () => { document.body.style.overflow = ""; };
+  }, [isOpen]);
+
+  // Support Escape key to close mobile drawer
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
   return (
@@ -151,12 +174,8 @@ export default function Navbar() {
 
             {/* Desktop nav */}
             <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.25rem",
-              }}
-              className="hidden lg:flex"
+              ref={desktopNavRef}
+              className="nav-desktop-menu"
             >
               {navLinks.map((link) =>
                 link.children ? (
@@ -167,19 +186,23 @@ export default function Navbar() {
                     onMouseLeave={() => setActiveDropdown(null)}
                   >
                     <button
+                      type="button"
+                      onClick={() => setActiveDropdown(activeDropdown === link.label ? null : link.label)}
+                      aria-expanded={activeDropdown === link.label}
+                      aria-label={`${link.label} menu`}
                       style={{
                         display: "flex",
                         alignItems: "center",
                         gap: "0.25rem",
                         padding: "0.5rem 0.875rem",
-                        background: "none",
+                        background: activeDropdown === link.label ? "rgba(200,167,93,0.08)" : "none",
                         border: "none",
                         cursor: "pointer",
                         fontFamily: "'Work Sans', sans-serif",
                         fontWeight: 500,
                         fontSize: "0.9375rem",
                         color: activeDropdown === link.label ? "var(--navy)" : "var(--text-secondary)",
-                        transition: "color 0.2s",
+                        transition: "all 0.2s",
                         borderRadius: "0.5rem",
                       }}
                     >
@@ -196,60 +219,93 @@ export default function Navbar() {
                       <div
                         style={{
                           position: "absolute",
-                          top: "calc(100% + 8px)",
+                          top: "100%",
                           left: "50%",
                           transform: "translateX(-50%)",
-                          background: "white",
-                          border: "1px solid rgba(200,167,93,0.2)",
-                          borderRadius: "0.875rem",
-                          padding: "0.5rem",
-                          boxShadow: "0 16px 48px rgba(11,31,58,0.14)",
-                          minWidth: "240px",
-                          animation: "fadeInDown 0.2s ease-out",
+                          paddingTop: "6px",
+                          zIndex: 110,
                         }}
                       >
-                        {link.children.map((child) => (
+                        <div
+                          style={{
+                            background: "white",
+                            border: "1px solid rgba(200,167,93,0.2)",
+                            borderRadius: "0.875rem",
+                            padding: "0.5rem",
+                            boxShadow: "0 16px 48px rgba(11,31,58,0.14)",
+                            minWidth: "260px",
+                            animation: "fadeInDown 0.2s ease-out",
+                          }}
+                        >
                           <Link
-                            key={child.href}
-                            href={child.href}
+                            href={link.href}
+                            onClick={() => setActiveDropdown(null)}
                             style={{
-                              display: "block",
-                              padding: "0.75rem 1rem",
-                              borderRadius: "0.625rem",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              padding: "0.625rem 0.875rem",
+                              borderRadius: "0.5rem",
                               textDecoration: "none",
-                              transition: "background 0.15s",
+                              background: "rgba(200,167,93,0.08)",
+                              marginBottom: "0.375rem",
+                              border: "1px solid rgba(200,167,93,0.15)",
                             }}
                             onMouseEnter={(e) => {
-                              (e.currentTarget as HTMLElement).style.background = "rgba(200,167,93,0.06)";
+                              (e.currentTarget as HTMLElement).style.background = "rgba(200,167,93,0.16)";
                             }}
                             onMouseLeave={(e) => {
-                              (e.currentTarget as HTMLElement).style.background = "transparent";
+                              (e.currentTarget as HTMLElement).style.background = "rgba(200,167,93,0.08)";
                             }}
                           >
-                            <div
+                            <span style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 700, fontSize: "0.8125rem", color: "var(--navy)" }}>
+                              View All {link.label} →
+                            </span>
+                          </Link>
+                          {link.children.map((child) => (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              onClick={() => setActiveDropdown(null)}
                               style={{
-                                fontFamily: "'Work Sans', sans-serif",
-                                fontWeight: 600,
-                                fontSize: "0.9375rem",
-                                color: "var(--navy)",
+                                display: "block",
+                                padding: "0.625rem 0.875rem",
+                                borderRadius: "0.625rem",
+                                textDecoration: "none",
+                                transition: "background 0.15s",
+                              }}
+                              onMouseEnter={(e) => {
+                                (e.currentTarget as HTMLElement).style.background = "rgba(200,167,93,0.06)";
+                              }}
+                              onMouseLeave={(e) => {
+                                (e.currentTarget as HTMLElement).style.background = "transparent";
                               }}
                             >
-                              {child.label}
-                            </div>
-                            {child.desc && (
                               <div
                                 style={{
-                                  fontFamily: "'Inter', sans-serif",
-                                  fontSize: "0.75rem",
-                                  color: "var(--text-secondary)",
-                                  marginTop: "0.125rem",
+                                  fontFamily: "'Work Sans', sans-serif",
+                                  fontWeight: 600,
+                                  fontSize: "0.9375rem",
+                                  color: "var(--navy)",
                                 }}
                               >
-                                {child.desc}
+                                {child.label}
                               </div>
-                            )}
-                          </Link>
-                        ))}
+                              {child.desc && (
+                                <div
+                                  style={{
+                                    fontFamily: "'Inter', sans-serif",
+                                    fontSize: "0.75rem",
+                                    color: "var(--text-secondary)",
+                                    marginTop: "0.125rem",
+                                  }}
+                                >
+                                  {child.desc}
+                                </div>
+                              )}
+                            </Link>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -286,44 +342,49 @@ export default function Navbar() {
 
             {/* CTA + Mobile toggle */}
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-              <a
-                href={`tel:${BUSINESS_PHONE_RAW}`}
-                className="hidden lg:flex"
-                style={{
-                  alignItems: "center",
-                  gap: "0.375rem",
-                  fontFamily: "'Work Sans', sans-serif",
-                  fontSize: "0.875rem",
-                  fontWeight: 600,
-                  color: "var(--navy)",
-                  textDecoration: "none",
-                }}
-              >
-                <Phone size={14} />
-                {BUSINESS_PHONE}
-              </a>
-              <Link
-                href="/contact"
-                className="btn-primary hidden lg:inline-flex"
-                style={{ padding: "0.625rem 1.25rem", fontSize: "0.875rem" }}
-              >
-                Free Consultation
-              </Link>
+              <div className="nav-desktop-cta">
+                <a
+                  href={`tel:${BUSINESS_PHONE_RAW}`}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.375rem",
+                    fontFamily: "'Work Sans', sans-serif",
+                    fontSize: "0.875rem",
+                    fontWeight: 600,
+                    color: "var(--navy)",
+                    textDecoration: "none",
+                  }}
+                >
+                  <Phone size={14} />
+                  {BUSINESS_PHONE}
+                </a>
+                <Link
+                  href="/contact"
+                  className="btn-primary"
+                  style={{ padding: "0.625rem 1.25rem", fontSize: "0.875rem" }}
+                >
+                  Connect With Us
+                </Link>
+              </div>
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="lg:hidden"
+                className="nav-mobile-hamburger"
                 style={{
                   background: "none",
                   border: "1px solid rgba(11,31,58,0.15)",
                   borderRadius: "0.5rem",
+                  minWidth: "44px",
+                  minHeight: "44px",
                   padding: "0.5rem",
                   cursor: "pointer",
-                  display: "flex",
                   color: "var(--navy)",
                 }}
-                aria-label="Toggle menu"
+                aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={isOpen}
+                aria-controls="mobile-navigation-drawer"
               >
-                {isOpen ? <X size={20} /> : <Menu size={20} />}
+                {isOpen ? <X size={22} /> : <Menu size={22} />}
               </button>
             </div>
           </nav>
@@ -343,6 +404,10 @@ export default function Navbar() {
           onClick={() => setIsOpen(false)}
         >
           <div
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation Menu"
             style={{
               position: "absolute",
               top: 0,
@@ -352,6 +417,7 @@ export default function Navbar() {
               background: "white",
               padding: "1.5rem",
               overflowY: "auto",
+              WebkitOverflowScrolling: "touch",
               animation: "fadeInRight 0.3s ease-out",
             }}
             onClick={(e) => e.stopPropagation()}
@@ -370,53 +436,142 @@ export default function Navbar() {
               <button
                 onClick={() => setIsOpen(false)}
                 aria-label="Close navigation menu"
-                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--navy)" }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  color: "var(--navy)",
+                  minWidth: "44px",
+                  minHeight: "44px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "0.5rem",
+                }}
               >
                 <X size={24} />
               </button>
             </div>
             <nav style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-              {navLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.children ? link.children[0].href : link.href}
-                  onClick={() => setIsOpen(false)}
-                  style={{
-                    display: "block",
-                    padding: "0.875rem 1rem",
-                    fontFamily: "'Work Sans', sans-serif",
-                    fontWeight: 500,
-                    fontSize: "1.0625rem",
-                    color: "var(--navy)",
-                    textDecoration: "none",
-                    borderRadius: "0.625rem",
-                    borderBottom: "1px solid rgba(11,31,58,0.06)",
-                  }}
-                >
-                  {link.label}
-                  {link.children && (
-                    <span
-                      style={{
-                        marginLeft: "0.5rem",
-                        fontSize: "0.6875rem",
-                        letterSpacing: "0.08em",
-                        fontWeight: 700,
-                        color: "var(--gold-dark)",
-                        textTransform: "uppercase",
-                        background: "rgba(200,167,93,0.12)",
-                        padding: "0.125rem 0.375rem",
-                        borderRadius: "0.25rem",
-                      }}
-                    >
-                      New
-                    </span>
-                  )}
-                </Link>
-              ))}
+              {navLinks.map((link) =>
+                link.children ? (
+                  <div
+                    key={link.label}
+                    style={{
+                      borderBottom: "1px solid rgba(11,31,58,0.06)",
+                      paddingBottom: "0.25rem",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <Link
+                        href={link.href}
+                        onClick={() => setIsOpen(false)}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          minHeight: "44px",
+                          padding: "0.75rem 1rem",
+                          fontFamily: "'Work Sans', sans-serif",
+                          fontWeight: 600,
+                          fontSize: "1.0625rem",
+                          color: "var(--navy)",
+                          textDecoration: "none",
+                          flex: 1,
+                        }}
+                      >
+                        {link.label}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setMobileExpanded(mobileExpanded === link.label ? null : link.label)}
+                        aria-label={`Toggle ${link.label} menu`}
+                        aria-expanded={mobileExpanded === link.label}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          cursor: "pointer",
+                          minWidth: "44px",
+                          minHeight: "44px",
+                          padding: "0.5rem",
+                          color: "var(--navy)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          borderRadius: "0.375rem",
+                        }}
+                      >
+                        <ChevronDown
+                          size={18}
+                          style={{
+                            transform: mobileExpanded === link.label ? "rotate(180deg)" : "none",
+                            transition: "transform 0.2s",
+                          }}
+                        />
+                      </button>
+                    </div>
+                    {mobileExpanded === link.label && (
+                      <div style={{ padding: "0 0.5rem 0.5rem 1rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+                        <Link
+                          href={link.href}
+                          onClick={() => setIsOpen(false)}
+                          style={{
+                            padding: "0.5rem 0.75rem",
+                            fontFamily: "'Work Sans', sans-serif",
+                            fontWeight: 600,
+                            fontSize: "0.875rem",
+                            color: "var(--gold-dark)",
+                            textDecoration: "none",
+                            borderRadius: "0.375rem",
+                            background: "rgba(200,167,93,0.08)",
+                          }}
+                        >
+                          View All {link.label} →
+                        </Link>
+                        {link.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={() => setIsOpen(false)}
+                            style={{
+                              padding: "0.5rem 0.75rem",
+                              fontFamily: "'Work Sans', sans-serif",
+                              fontSize: "0.875rem",
+                              color: "var(--text-secondary)",
+                              textDecoration: "none",
+                              borderRadius: "0.375rem",
+                            }}
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setIsOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "0.875rem 1rem",
+                      fontFamily: "'Work Sans', sans-serif",
+                      fontWeight: 500,
+                      fontSize: "1.0625rem",
+                      color: "var(--navy)",
+                      textDecoration: "none",
+                      borderRadius: "0.625rem",
+                      borderBottom: "1px solid rgba(11,31,58,0.06)",
+                    }}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              )}
             </nav>
             <div style={{ marginTop: "2rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
               <Link href="/contact" onClick={() => setIsOpen(false)} className="btn-primary" style={{ justifyContent: "center" }}>
-                Free Consultation
+                Connect With Us
               </Link>
               <a
                 href={`tel:${BUSINESS_PHONE_RAW}`}

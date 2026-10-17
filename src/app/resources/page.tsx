@@ -67,7 +67,7 @@ const DOWNLOAD_CARDS: DownloadCard[] = [
   {
     id: 6,
     title: 'Portfolio Review Request',
-    description: 'Schedule a comprehensive portfolio review with our advisors for personalized recommendations.',
+    description: 'Request a holding review of your mutual fund portfolio to align with your financial goals.',
     iconColor: '#0369a1',
     iconBg: 'rgba(3,105,161,0.08)',
   },
@@ -83,8 +83,20 @@ const USEFUL_LINKS: UsefulLink[] = [
   {
     title: 'SEBI Official Website',
     url: 'https://www.sebi.gov.in',
-    description: 'Securities and Exchange Board of India — regulations, investor grievances',
+    description: 'Securities and Exchange Board of India — regulations, investor information',
     icon: '⚖️',
+  },
+  {
+    title: 'SEBI SCORES 2.0 Portal',
+    url: 'https://scores.sebi.gov.in',
+    description: 'SEBI Complaints Redress System — lodge and track investor grievances online',
+    icon: '🛡️',
+  },
+  {
+    title: 'SMART ODR Portal',
+    url: 'https://smartodr.in',
+    description: 'Securities Market Approach for Resolution Through ODR Portal for dispute resolution',
+    icon: '🌐',
   },
   {
     title: 'CDSL KYC Check',
@@ -97,12 +109,6 @@ const USEFUL_LINKS: UsefulLink[] = [
     url: 'https://www.camsonline.com',
     description: 'Computer Age Management Services — transaction statements, fund services',
     icon: '📊',
-  },
-  {
-    title: 'NAV India',
-    url: 'https://www.navindia.com',
-    description: 'Historical and current NAV data for all mutual fund schemes in India',
-    icon: '📈',
   },
   {
     title: 'Income Tax Department',
@@ -121,7 +127,7 @@ const FAQS: FAQ[] = [
   {
     question: 'What is an ARN number?',
     answer:
-      'ARN (AMFI Registration Number) is a unique identification number issued by the Association of Mutual Funds in India (AMFI) to mutual fund distributors and agents. It certifies that the distributor is registered with AMFI and has passed the NISM certification exam. When investing through a distributor, always verify their ARN number to ensure they are authorised. Nexgen Finser is an AMFI-registered distributor with a valid ARN number.',
+      'ARN (AMFI Registration Number) is a unique identification number issued by the Association of Mutual Funds in India (AMFI) to mutual fund distributors and agents. It certifies that the distributor is registered with AMFI and has passed the NISM certification exam. When investing through a distributor, always verify their ARN number to ensure they are authorised. Nexgen Finser is an AMFI-registered distributor with ARN-351221 (Manoj Dhakar).',
   },
   {
     question: 'What is SIP (Systematic Investment Plan)?',

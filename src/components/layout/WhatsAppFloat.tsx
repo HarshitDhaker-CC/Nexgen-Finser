@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { BUSINESS_PHONE_RAW } from '@/lib/constants';
 
 const QUICK_MESSAGES = [
-  { label: '📊 Portfolio Review', msg: 'Hi! I would like a free portfolio review.' },
+  { label: '📊 Portfolio Review', msg: 'Hi! I would like assistance with my mutual fund portfolio.' },
   { label: '💰 Start SIP', msg: 'Hi! I want to start a SIP. Please guide me.' },
   { label: '🏖️ Retirement Plan', msg: 'Hi! I need help with retirement planning.' },
   { label: '📞 Request Callback', msg: 'Hi! Please call me back at your earliest.' },
@@ -33,7 +33,17 @@ export default function WhatsAppFloat() {
       )}
 
       {/* Floating container */}
-      <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 999, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.75rem' }}>
+      <div
+        className="whatsapp-float-widget"
+        style={{
+          position: 'fixed',
+          zIndex: 999,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '0.75rem',
+        }}
+      >
 
         {/* Quick message panel */}
         <div
@@ -43,7 +53,8 @@ export default function WhatsAppFloat() {
             boxShadow: '0 8px 40px rgba(11,31,58,0.18)',
             border: '1px solid rgba(11,31,58,0.08)',
             overflow: 'hidden',
-            width: '240px',
+            width: 'min(240px, calc(100vw - 32px))',
+            maxWidth: '240px',
             transformOrigin: 'bottom right',
             transform: open ? 'scale(1) translateY(0)' : 'scale(0.92) translateY(8px)',
             opacity: open ? 1 : 0,
@@ -103,9 +114,8 @@ export default function WhatsAppFloat() {
           onClick={() => setOpen((o) => !o)}
           aria-label="Chat on WhatsApp"
           data-testid="whatsapp-float"
+          className="whatsapp-main-btn"
           style={{
-            width: 56,
-            height: 56,
             borderRadius: '50%',
             background: '#25D366',
             border: 'none',

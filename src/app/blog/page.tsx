@@ -268,7 +268,7 @@ function ArticleModal({ article, onClose }: { article: Article; onClose: () => v
             {article.title}
           </h2>
           <div className="mt-2 text-xs text-white/60" style={{ fontFamily: 'IBM Plex Mono, monospace' }}>
-            Published: {article.date} • By Nexgen Finser Advisory Team
+            Published: {article.date} • By Nexgen Finser Research & Distribution Team
           </div>
         </div>
 
@@ -299,7 +299,7 @@ function ArticleModal({ article, onClose }: { article: Article; onClose: () => v
               onClick={onClose}
               className="btn-gold inline-flex items-center gap-2 text-sm text-decoration-none"
             >
-              Discuss This With an Advisor →
+              Discuss With Our Mutual Fund Specialist →
             </Link>
             <button
               type="button"

@@ -25,7 +25,7 @@ export default function MarketTicker() {
         alignItems: 'center',
       }}
     >
-      {/* LIVE badge */}
+      {/* Indicative Benchmarks badge */}
       <div
         style={{
           position: 'absolute',
@@ -41,28 +41,18 @@ export default function MarketTicker() {
           gap: '0.375rem',
         }}
       >
-        <div
-          style={{
-            width: 7,
-            height: 7,
-            borderRadius: '50%',
-            background: '#4ade80',
-            animation: 'pulse-dot 1.5s ease-in-out infinite',
-            flexShrink: 0,
-          }}
-        />
         <span
           style={{
             fontSize: '0.6875rem',
             fontWeight: 700,
-            color: '#4ade80',
+            color: 'var(--gold)',
             fontFamily: "'Work Sans', sans-serif",
             letterSpacing: '0.1em',
             textTransform: 'uppercase',
             whiteSpace: 'nowrap',
           }}
         >
-          LIVE
+          BENCHMARKS
         </span>
       </div>
 
