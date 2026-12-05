@@ -50,25 +50,17 @@ export const WHATSAPP_URL = `https://wa.me/${BUSINESS_PHONE_RAW}?text=${encodeUR
 /**
  * Nexgen Finser — Official Social Media Profile Links
  *
- * ⚠️  OFFICIAL PROFILE URL VERIFICATION STATUS:
- *     Currently, official company profile URLs are pending verification from
- *     the business owner. The placeholders below are intentionally empty strings ("").
+ * LinkedIn, Instagram, and Facebook are configured with verified official URLs.
+ * YouTube remains empty until an official channel URL is provided.
  *
- * HOW TO CONFIGURE:
- *     Replace empty strings with verified direct URLs to the official profiles:
- *     - youtube: "https://www.youtube.com/@NexgenFinser"
- *     - linkedin: "https://www.linkedin.com/company/nexgen-finser"
- *     - instagram: "https://www.instagram.com/nexgenfinser"
- *     - facebook: "https://www.facebook.com/nexgenfinser"
- *
- * When an entry is empty, the SocialMediaButtons component gracefully renders
- * an accessible placeholder state (with "coming soon / pending verification" badge)
- * rather than navigating to an unverified or dead link.
+ * When all entries are empty, the SocialMediaButtons component renders
+ * accessible placeholder buttons. Once one or more links are configured,
+ * only configured profiles are displayed.
  */
 export const SOCIAL_LINKS = {
   youtube: "",
-  linkedin: "",
-  instagram: "",
-  facebook: "",
+  linkedin: "https://www.linkedin.com/in/nexgen-finser-3894343a5/",
+  instagram: "https://www.instagram.com/nexgenfinser?lqvp=MXE4M2UxOHB0OWNxOQ==",
+  facebook: "https://www.facebook.com/share/1LB4wjpPYq/",
 };
 

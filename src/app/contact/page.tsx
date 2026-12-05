@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Phone, Mail, MapPin, MessageCircle, Clock, CheckCircle2, Send } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Phone, Mail, MapPin, MessageCircle, Clock, CheckCircle2, ChevronDown, Send } from "lucide-react";
 import { addLead, type LeadType } from "@/lib/storage";
 import { BUSINESS_PHONE, BUSINESS_PHONE_RAW, BUSINESS_EMAIL, BUSINESS_ADDRESS } from "@/lib/constants";
+import SocialMediaButtons from "@/components/common/SocialMediaButtons";
 
 interface ToastState { message: string; visible: boolean }
 
@@ -102,26 +103,14 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
   };
 
   return (
-    <div
-      style={{
-        background: "white",
-        borderRadius: "1rem",
-        border: "1px solid rgba(11,31,58,0.08)",
-        overflow: "hidden",
-        boxShadow: "0 4px 24px rgba(11,31,58,0.07)",
-        transition: "all 0.3s ease",
-        display: "flex",
-        flexDirection: "column",
-      }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 40px rgba(11,31,58,0.12)"; (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)"; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 24px rgba(11,31,58,0.07)"; (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}
-    >
-      <div style={{ height: "4px", background: accentColor }} />
-      <div style={{ padding: "clamp(1.25rem, 4vw, 2rem)" }}>
-        <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.375rem" }}>{title}</h3>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>{subtitle}</p>
+    <details className="contact-assistance-card" name="contact-assistance">
+      <summary>
+        <span><strong>{title}</strong><span>{subtitle}</span></span>
+        <ChevronDown size={19} aria-hidden="true" />
+      </summary>
+      <div className="contact-assistance-body">
         {error && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '0.75rem', color: '#dc2626', fontSize: '0.8125rem', marginBottom: '1rem', lineHeight: 1.4 }}>
+          <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '0.75rem', color: '#dc2626', fontSize: '0.8125rem', marginBottom: '1rem', lineHeight: 1.4 }}>
             <span>⚠️ {error}</span>
           </div>
         )}
@@ -161,7 +150,7 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
           </form>
         )}
       </div>
-    </div>
+    </details>
   );
 }
 
@@ -191,31 +180,39 @@ export default function ContactPage() {
   const { toast, showToast } = useToast();
 
   const contactMethods = [
-    { icon: Phone, label: "Call Us", value: BUSINESS_PHONE, href: `tel:${BUSINESS_PHONE_RAW}`, color: "var(--navy)" },
-    { icon: MessageCircle, label: "WhatsApp", value: BUSINESS_PHONE, href: `https://wa.me/${BUSINESS_PHONE_RAW}`, color: "#25D366" },
-    { icon: Mail, label: "Email Us", value: BUSINESS_EMAIL, href: `mailto:${BUSINESS_EMAIL}`, color: "var(--gold-dark)" },
+    { icon: Phone, label: "Call Us", value: BUSINESS_PHONE, href: `tel:${BUSINESS_PHONE_RAW}`, external: false },
+    { icon: MessageCircle, label: "WhatsApp", value: BUSINESS_PHONE, href: `https://wa.me/${BUSINESS_PHONE_RAW}`, external: true },
+    { icon: Mail, label: "Email Us", value: BUSINESS_EMAIL, href: `mailto:${BUSINESS_EMAIL}`, external: false },
   ];
 
   const [formState, setFormState] = useState({ name: "", phone: "", email: "", service: "", message: "" });
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [mainFormLoading, setMainFormLoading] = useState(false);
+  const [mainFormError, setMainFormError] = useState("");
+  const successHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (formSubmitted) successHeading.current?.focus();
+  }, [formSubmitted]);
 
   const handleMainForm = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    setMainFormError("");
     const name = formState.name.trim();
     const phone = formState.phone.trim();
 
     if (!name || !phone) {
-      showToast("⚠️ Name and phone number are required.");
+      setMainFormError("Enter your name and phone number.");
       return;
     }
 
     if (phone.replace(/\D/g, '').length < 10) {
-      showToast("⚠️ Please enter a valid 10-digit phone number.");
+      setMainFormError("Enter a phone number with at least 10 digits.");
       return;
     }
 
+    const message = [formState.service && `Service: ${formState.service}`, formState.message.trim()].filter(Boolean).join("\n");
     setMainFormLoading(true);
     try {
       const res = await fetch('/api/leads', {
@@ -226,7 +223,7 @@ export default function ContactPage() {
           name,
           phone,
           email: formState.email.trim() || undefined,
-          message: `Service: ${formState.service}. ${formState.message.trim()}`,
+          message: message || undefined,
         }),
       });
 
@@ -237,24 +234,13 @@ export default function ContactPage() {
       }
 
       setFormSubmitted(true);
-      showToast("Message sent! We'll reach out within 24 hours.");
-      setTimeout(() => { setFormSubmitted(false); setFormState({ name: "", phone: "", email: "", service: "", message: "" }); }, 5000);
     } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : 'Network error';
-      try {
-        addLead({
-          type: "callback",
-          name,
-          phone,
-          email: formState.email.trim() || undefined,
-          message: `Service: ${formState.service}. ${formState.message.trim()}`
-        });
-      } catch {
-        // ignore
-      }
-      showToast(errMsg.includes('fetch') || errMsg.includes('Network')
-        ? "⚠️ Network error. A local backup was saved. Please call or WhatsApp us directly."
-        : `⚠️ ${errMsg}`);
+      const message = err instanceof Error ? err.message : "";
+      setMainFormError(
+        !message || err instanceof TypeError
+          ? "We couldn’t send your message. Try again or contact us by phone or WhatsApp."
+          : message
+      );
     } finally {
       setMainFormLoading(false);
     }
@@ -262,79 +248,74 @@ export default function ContactPage() {
 
   return (
     <div style={{ background: "var(--bg-light)", minHeight: "100vh" }}>
-      {/* Hero */}
-      <div style={{ background: "linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--navy-light) 100%)", padding: "5rem 0 4rem", position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", top: "-20%", right: "-5%", width: "600px", height: "600px", background: "radial-gradient(circle, rgba(200,167,93,0.06) 0%, transparent 70%)", pointerEvents: "none" }} />
-        <div className="container-custom" style={{ position: "relative", textAlign: "center" }}>
-          <div className="section-label" style={{ color: "var(--gold)", borderColor: "rgba(200,167,93,0.3)", background: "rgba(200,167,93,0.08)", display: "inline-flex", margin: "0 auto 1.25rem" }}>Reach Us</div>
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(2.25rem, 5vw, 3.5rem)", fontWeight: 700, color: "white", marginBottom: "1rem", lineHeight: 1.15 }}>
-            Get In Touch
-          </h1>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "1.125rem", color: "rgba(255,255,255,0.65)", maxWidth: "480px", margin: "0 auto" }}>
-            Connect with Manoj Dhakar to review your mutual fund goals today.
-          </p>
+      <section className="contact-intro">
+        <div className="container-custom">
+          <h1>Contact Nexgen Finser</h1>
+          <p>Talk with Manoj Dhakar about SIP planning, a portfolio review, or your next financial goal.</p>
+          <div className="contact-intro-actions">
+            <a href="#send-message" className="btn-gold">Send a message</a>
+            <a href="#investor-assistance" className="btn-outline-gold">Investor assistance</a>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Contact Method Cards */}
-      <div className="container-custom" style={{ marginTop: "-2rem", marginBottom: "3rem", position: "relative", zIndex: 10 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1.25rem" }}>
-          {contactMethods.map(({ icon: Icon, label, value, href, color }) => (
-            <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", padding: "1.75rem 1.5rem", background: "white", borderRadius: "1rem", textDecoration: "none", border: "1px solid rgba(11,31,58,0.07)", boxShadow: "0 4px 20px rgba(11,31,58,0.07)", transition: "all 0.25s ease", textAlign: "center" }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 40px rgba(11,31,58,0.14)"; (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 20px rgba(11,31,58,0.07)"; (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}>
-              <div style={{ width: 52, height: 52, background: `${color}15`, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <Icon size={24} style={{ color }} />
-              </div>
-              <div>
-                <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 700, fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.25rem" }}>{label}</div>
-                <div style={{ fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: "0.9375rem", color: "var(--navy)" }}>{value}</div>
-              </div>
+      <nav className="container-custom contact-channel-section" aria-label="Ways to contact us">
+        <div className="contact-channels">
+          {contactMethods.map(({ icon: Icon, label, value, href, external }) => (
+            <a key={label} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+              <span className="contact-channel-icon"><Icon size={20} aria-hidden="true" /></span>
+              <span className="contact-channel-text"><strong>{label}</strong><span>{value}</span></span>
             </a>
           ))}
         </div>
-      </div>
+      </nav>
 
       {/* Main Form + Map */}
-      <div className="container-custom" style={{ marginBottom: "4rem" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "2rem", alignItems: "start" }}>
+      <div className="container-custom contact-main">
+        <div className="contact-main-grid">
           {/* Contact Form */}
-          <div style={{ background: "white", borderRadius: "1.25rem", padding: "clamp(1.25rem, 4vw, 2.5rem)", boxShadow: "0 4px 24px rgba(11,31,58,0.07)", border: "1px solid rgba(11,31,58,0.06)" }}>
+          <section id="send-message" className="page-anchor" aria-labelledby="contact-form-heading" style={{ background: "white", borderRadius: "1.25rem", padding: "clamp(1.25rem, 4vw, 2.5rem)", boxShadow: "0 4px 24px rgba(11,31,58,0.07)", border: "1px solid rgba(11,31,58,0.06)" }}>
             <div style={{ borderLeft: "4px solid var(--gold)", paddingLeft: "1rem", marginBottom: "2rem" }}>
-              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>Send a Message</h2>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.875rem", color: "var(--text-secondary)" }}>We typically respond within a few hours</p>
+              <h2 id="contact-form-heading" style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", fontWeight: 700, color: "var(--navy)", marginBottom: "0.25rem" }}>Send a Message</h2>
+              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.875rem", color: "var(--text-secondary)" }}>Leave a phone number so we can follow up on your request.</p>
             </div>
             {formSubmitted ? (
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "3rem 0", gap: "1rem" }}>
+              <div className="contact-form-success">
                 <CheckCircle2 size={48} style={{ color: "var(--emerald)" }} />
-                <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", color: "var(--navy)", textAlign: "center" }}>Message Received!</h3>
-                <p style={{ fontFamily: "'Inter', sans-serif", color: "var(--text-secondary)", textAlign: "center" }}>Manoj Dhakar will personally review your request and get back to you.</p>
+                <h3 ref={successHeading} tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--navy)" }}>Message received</h3>
+                <p style={{ color: "var(--text-secondary)" }}>We’ve received your request and will use the contact details you provided.</p>
+                <button type="button" className="btn-outline" onClick={() => {
+                  setFormState({ name: "", phone: "", email: "", service: "", message: "" });
+                  setFormSubmitted(false);
+                }}>Send another message</button>
               </div>
             ) : (
-              <form onSubmit={handleMainForm} style={{ display: "flex", flexDirection: "column", gap: "1.125rem" }}>
-                {[
-                  { key: "name", label: "Full Name", type: "text", placeholder: "Your full name", required: true },
-                  { key: "phone", label: "Phone Number", type: "tel", placeholder: "+91-XXXXX-XXXXX", required: true },
-                  { key: "email", label: "Email Address", type: "email", placeholder: "your@email.com" },
-                ].map((f) => (
-                  <div key={f.key}>
-                    <label htmlFor={`contact-main-${f.key}`} style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>
-                      {f.label} {f.required && <span style={{ color: "var(--gold)" }}>*</span>}
-                    </label>
-                    <input id={`contact-main-${f.key}`} name={f.key} autoComplete={f.type === "text" ? "name" : f.type} type={f.type} value={formState[f.key as keyof typeof formState]} onChange={(e) => setFormState((s) => ({ ...s, [f.key]: e.target.value }))} placeholder={f.placeholder} required={f.required} className="input-premium" />
+              <form onSubmit={handleMainForm} className="contact-form">
+                {mainFormError && <p role="alert" className="contact-form-error">{mainFormError}</p>}
+                <div className="contact-form-fields">
+                  {[
+                    { key: "name", label: "Full Name", type: "text", placeholder: "Your full name", required: true },
+                    { key: "phone", label: "Phone Number", type: "tel", placeholder: "+91-XXXXX-XXXXX", required: true },
+                    { key: "email", label: "Email Address", type: "email", placeholder: "your@email.com" },
+                  ].map((f) => (
+                    <div key={f.key}>
+                      <label htmlFor={`contact-main-${f.key}`} style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>
+                        {f.label} {f.required && <span style={{ color: "var(--gold)" }}>*</span>}
+                      </label>
+                      <input id={`contact-main-${f.key}`} name={f.key} autoComplete={f.type === "text" ? "name" : f.type} type={f.type} value={formState[f.key as keyof typeof formState]} onChange={(e) => setFormState((s) => ({ ...s, [f.key]: e.target.value }))} placeholder={f.placeholder} required={f.required} maxLength={f.type === "tel" ? 15 : f.type === "email" ? 254 : 100} className="input-premium" />
+                    </div>
+                  ))}
+                  <div>
+                    <label htmlFor="contact-main-service" style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Service Interest</label>
+                    <select id="contact-main-service" name="service" value={formState.service} onChange={(e) => setFormState((s) => ({ ...s, service: e.target.value }))} className="input-premium" style={{ cursor: "pointer" }}>
+                      <option value="">Select a service…</option>
+                      {["Mutual Fund Investments", "SIP Planning", "Retirement Planning", "Tax Saving (ELSS)", "Child Education Planning", "Goal-Based Planning", "General Inquiry"].map((o) => <option key={o} value={o}>{o}</option>)}
+                    </select>
                   </div>
-                ))}
-                <div>
-                  <label htmlFor="contact-main-service" style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Service Interest</label>
-                  <select id="contact-main-service" name="service" value={formState.service} onChange={(e) => setFormState((s) => ({ ...s, service: e.target.value }))} className="input-premium" style={{ cursor: "pointer" }}>
-                    <option value="">Select a service…</option>
-                    {["Mutual Fund Investments", "SIP Planning", "Retirement Planning", "Tax Saving (ELSS)", "Child Education Planning", "Goal-Based Planning", "General Inquiry"].map((o) => <option key={o} value={o}>{o}</option>)}
-                  </select>
                 </div>
                 <div>
                   <label htmlFor="contact-main-message" style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Message</label>
-                  <textarea id="contact-main-message" name="message" rows={4} value={formState.message} onChange={(e) => setFormState((s) => ({ ...s, message: e.target.value }))} placeholder="Tell us about your financial goals…" className="input-premium" style={{ resize: "vertical" }} />
+                  <textarea id="contact-main-message" name="message" rows={4} maxLength={900} value={formState.message} onChange={(e) => setFormState((s) => ({ ...s, message: e.target.value }))} placeholder="Tell us about your financial goals…" className="input-premium" style={{ resize: "vertical" }} />
                 </div>
                 <button type="submit" disabled={mainFormLoading} className="btn-primary" style={{ justifyContent: "center", marginTop: "0.25rem", opacity: mainFormLoading ? 0.7 : 1, cursor: mainFormLoading ? 'not-allowed' : 'pointer' }}>
                   {mainFormLoading ? (
@@ -344,11 +325,11 @@ export default function ContactPage() {
                   )}
                 </button>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "0.75rem", color: "var(--text-muted)", textAlign: "center" }}>
-                  Your information is secure. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.
+                  Please keep account numbers and other sensitive details out of your message.
                 </p>
               </form>
             )}
-          </div>
+          </section>
 
           {/* Right: Info + Map */}
           <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
@@ -374,6 +355,12 @@ export default function ContactPage() {
                 ))}
               </div>
               <OfficeHoursWidget />
+              <div style={{ marginTop: "1.5rem", paddingTop: "1.25rem", borderTop: "1px solid rgba(11,31,58,0.08)" }}>
+                <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 700, fontSize: "0.75rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
+                  Connect With Us
+                </div>
+                <SocialMediaButtons theme="light" size="default" align="left" />
+              </div>
             </div>
             {/* Map */}
             <div style={{ borderRadius: "1.25rem", overflow: "hidden", boxShadow: "0 4px 24px rgba(11,31,58,0.07)", border: "1px solid rgba(11,31,58,0.06)", height: "280px" }}>
@@ -387,14 +374,13 @@ export default function ContactPage() {
       </div>
 
       {/* Lead Generation Forms */}
-      <div style={{ background: "var(--bg-light)", borderTop: "1px solid rgba(11,31,58,0.07)", padding: "4rem 0" }}>
+      <section id="investor-assistance" className="contact-assistance page-anchor" aria-labelledby="investor-assistance-heading">
         <div className="container-custom">
           <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-            <div className="section-label" style={{ display: "inline-flex", margin: "0 auto 1rem" }}>Investor Assistance</div>
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--navy)" }}>Request Investor Assistance</h2>
+            <h2 id="investor-assistance-heading" style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, color: "var(--navy)" }}>Request Investor Assistance</h2>
             <p style={{ fontFamily: "'Inter', sans-serif", color: "var(--text-secondary)", marginTop: "0.5rem" }}>Choose how our team can assist you with mutual funds</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.5rem" }}>
+          <div className="contact-assistance-list">
             <LeadFormCard
               title="Callback Request"
               subtitle="We'll call you at your preferred time"
@@ -436,7 +422,7 @@ export default function ContactPage() {
             />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Toast */}
       {toast.visible && <div className="toast">{toast.message}</div>}

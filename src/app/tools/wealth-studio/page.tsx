@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import Link from 'next/link';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -132,17 +134,15 @@ function SliderInput({
   };
 
   const handleInputBlur = () => {
-    const parsed = parseInput ? parseInput(inputVal) : Number(inputVal);
-    if (!isNaN(parsed)) {
-      const clamped = Math.min(max, Math.max(min, parsed));
-      onChange(clamped);
-    } else {
-      setInputVal(String(value));
-    }
+    const raw = inputVal.trim();
+    const parsed = raw ? (parseInput ? parseInput(raw) : Number(raw)) : NaN;
+    const next = Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : value;
+    setInputVal(String(next));
+    if (next !== value) onChange(next);
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') handleInputBlur();
+    if (e.key === 'Enter') e.currentTarget.blur();
   };
 
   const displayMin = formatDisplay ? formatDisplay(min) : String(min);
@@ -150,11 +150,11 @@ function SliderInput({
 
   return (
     <div className="mb-5">
-      <div className="flex items-center justify-between mb-2">
+      <div className="wealth-field-header">
         <div className="flex items-center gap-2">
-          <span style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: '0.8125rem', color: 'rgba(255,255,255,0.85)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+          <label htmlFor={testIdInput} style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: '0.8125rem', color: 'rgba(255,255,255,0.85)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
             {label}
-          </span>
+          </label>
           <div className="relative">
             <button
               type="button"
@@ -164,8 +164,9 @@ function SliderInput({
               onMouseLeave={() => setShowTip(false)}
               onFocus={() => setShowTip(true)}
               onBlur={() => setShowTip(false)}
+              onKeyDown={(event) => { if (event.key === "Escape") setShowTip(false); }}
+              className="wealth-tip-button"
               style={{
-                width: 16, height: 16,
                 borderRadius: '50%',
                 background: 'rgba(255,255,255,0.15)',
                 border: '1px solid rgba(255,255,255,0.3)',
@@ -206,9 +207,11 @@ function SliderInput({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
           <input
+            id={testIdInput}
             data-testid={testIdInput}
             type="text"
             inputMode="decimal"
+            className="calculator-number"
             value={inputVal}
             onChange={handleInputChange}
             onBlur={handleInputBlur}
@@ -222,9 +225,7 @@ function SliderInput({
               borderRadius: '0.4rem',
               color: 'white',
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: '0.8125rem',
               textAlign: 'right',
-              outline: 'none',
             }}
           />
           {suffix && (
@@ -237,6 +238,8 @@ function SliderInput({
       <input
         data-testid={testIdSlider}
         type="range"
+        aria-label={label}
+        aria-valuetext={formatDisplay ? formatDisplay(value) : [value, suffix].join(" ").trim()}
         min={min}
         max={max}
         step={step}
@@ -308,7 +311,7 @@ export default function WealthStudioPage() {
       setResult(newResult);
       // Sync URL
       if (typeof window !== 'undefined') {
-        window.history.replaceState(null, '', `?${encodeInputs(next)}`);
+        window.history.replaceState(null, '', `?${encodeInputs(next)}${window.location.hash}`);
       }
       return next;
     });
@@ -418,12 +421,11 @@ export default function WealthStudioPage() {
       <div id="pdf-content" ref={pdfRef}>
         {/* ── Hero Header ── */}
         <section
+          className="wealth-intro"
           style={{
             position: 'relative',
             background: 'linear-gradient(135deg, #070f1e 0%, #0B1F3A 50%, #0a1e35 100%)',
             overflow: 'hidden',
-            paddingTop: '5rem',
-            paddingBottom: '4rem',
           }}
         >
           {/* Subtle background image overlay */}
@@ -442,15 +444,6 @@ export default function WealthStudioPage() {
           <div style={{ position: 'absolute', bottom: '-30%', left: '-5%', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle, rgba(15,118,110,0.07) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
           <div className="container-custom" style={{ position: 'relative', zIndex: 1 }}>
-            {/* Eyebrow */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-              <div style={{ width: 40, height: 1, background: 'var(--gold)', opacity: 0.6 }} />
-              <span style={{ color: 'var(--gold)', fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: '0.75rem', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-                Heritage Wealth · Private Office
-              </span>
-              <div style={{ width: 40, height: 1, background: 'var(--gold)', opacity: 0.6 }} />
-            </div>
-
             {/* Title */}
             <h1 style={{
               fontFamily: "'Playfair Display', serif",
@@ -478,41 +471,49 @@ export default function WealthStudioPage() {
               fontFamily: "'Inter', sans-serif",
               maxWidth: 620,
               lineHeight: 1.7,
-              marginBottom: '2.5rem',
+              marginBottom: '1.25rem',
             }}>
-              Model your complete wealth journey across three distinct phases — creation, preservation, and distribution — with institutional-grade projection accuracy.
+              Project how contributions, growth, and withdrawals can affect your portfolio over time.
             </p>
 
-            {/* 3 Phase Journey Cards */}
-            <div className="phase-cards-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', maxWidth: 820 }}>
-              {([
-                { phase: 1, icon: '📈', title: 'Phase I · Wealth Creation', desc: 'Lumpsum + SIP with step-up compounding', color: '#1e3a5f', accent: '#3b82f6' },
-                { phase: 2, icon: '🏛️', title: 'Phase II · Wealth Preservation', desc: 'Pure compounding, no SIP or withdrawal', color: '#3d2f0e', accent: '#C8A75D' },
-                { phase: 3, icon: '🌿', title: 'Phase III · Wealth Distribution', desc: 'SWP with step-up, separate return rate', color: '#0a2e2a', accent: '#10B981' },
-              ] as const).map(({ phase, icon, title, desc, color, accent }) => (
-                <div key={phase} style={{
-                  background: color,
-                  border: `1px solid ${accent}33`,
-                  borderRadius: '1rem',
-                  padding: '1.25rem',
-                  backdropFilter: 'blur(10px)',
-                }}>
-                  <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{icon}</div>
-                  <div style={{ color: accent, fontFamily: "'Work Sans', sans-serif", fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '0.375rem' }}>
-                    {title}
+            <nav className="wealth-jump-links" aria-label="Wealth Studio sections" data-html2canvas-ignore="true">
+              <a href="#wealth-inputs" className="btn-gold">Edit assumptions</a>
+              <a href="#wealth-results" className="btn-outline-gold">View projection <ArrowDown size={16} aria-hidden="true" /></a>
+              <Link href="/tools/sip-calculator">SIP calculator</Link>
+            </nav>
+
+            <details className="wealth-phase-guide">
+              <summary>How the three phases work</summary>
+              <div className="phase-cards-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', maxWidth: 820 }}>
+                {([
+                  { phase: 1, icon: '📈', title: 'Phase I · Wealth Creation', desc: 'Lumpsum + SIP with step-up compounding', color: '#1e3a5f', accent: '#3b82f6' },
+                  { phase: 2, icon: '🏛️', title: 'Phase II · Wealth Preservation', desc: 'Pure compounding, no SIP or withdrawal', color: '#3d2f0e', accent: '#C8A75D' },
+                  { phase: 3, icon: '🌿', title: 'Phase III · Wealth Distribution', desc: 'SWP with step-up, separate return rate', color: '#0a2e2a', accent: '#10B981' },
+                ] as const).map(({ phase, icon, title, desc, color, accent }) => (
+                  <div key={phase} style={{
+                    background: color,
+                    border: `1px solid ${accent}33`,
+                    borderRadius: '1rem',
+                    padding: '1.25rem',
+                    backdropFilter: 'blur(10px)',
+                  }}>
+                    <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{icon}</div>
+                    <div style={{ color: accent, fontFamily: "'Work Sans', sans-serif", fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '0.375rem' }}>
+                      {title}
+                    </div>
+                    <div style={{ color: 'rgba(255,255,255,0.55)', fontFamily: "'Inter', sans-serif", fontSize: '0.8125rem', lineHeight: 1.5 }}>
+                      {desc}
+                    </div>
                   </div>
-                  <div style={{ color: 'rgba(255,255,255,0.55)', fontFamily: "'Inter', sans-serif", fontSize: '0.8125rem', lineHeight: 1.5 }}>
-                    {desc}
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </details>
           </div>
         </section>
 
         {/* ── Main Calculator Layout ── */}
         <div style={{ background: '#F8FAFC', minHeight: '100vh' }}>
-          <div className="container-custom" style={{ paddingTop: '2.5rem', paddingBottom: '4rem' }}>
+          <div className="container-custom wealth-workspace">
             {/* Currency Toggle + Action Buttons */}
             <div className="ws-action-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
               {/* Currency Toggle */}
@@ -595,8 +596,13 @@ export default function WealthStudioPage() {
             {/* Two-column layout */}
             <div className="ws-layout" style={{ display: 'grid', gridTemplateColumns: '380px minmax(0, 1fr)', gap: '2rem', alignItems: 'start' }}>
 
-              {/* ══ LEFT PANEL: Inputs ══ */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <section id="wealth-inputs" className="wealth-panel page-anchor" aria-labelledby="wealth-inputs-heading">
+                <div className="wealth-panel-heading">
+                  <h2 id="wealth-inputs-heading">Your assumptions</h2>
+                  <a href="#wealth-results" className="wealth-panel-shortcut" data-html2canvas-ignore="true">
+                    View projection <ArrowDown size={15} aria-hidden="true" />
+                  </a>
+                </div>
 
                 {/* ── Accumulation Phase ── */}
                 <div style={{
@@ -778,10 +784,15 @@ export default function WealthStudioPage() {
                     onChange={(v) => updateInput('swpStepUpPercent', v)}
                   />
                 </div>
-              </div>
+              </section>
 
-              {/* ══ RIGHT PANEL: Results ══ */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <section id="wealth-results" className="wealth-panel page-anchor" aria-labelledby="wealth-results-heading">
+                <div className="wealth-panel-heading">
+                  <h2 id="wealth-results-heading">Your projection</h2>
+                  <a href="#wealth-inputs" className="wealth-panel-shortcut" data-html2canvas-ignore="true">
+                    Edit assumptions <ArrowUp size={15} aria-hidden="true" />
+                  </a>
+                </div>
 
                 {/* ── Metric Cards 2×2 ── */}
                 <div className="metric-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -1116,8 +1127,7 @@ export default function WealthStudioPage() {
                   </div>
                 </div>
 
-              </div>
-              {/* ══ END RIGHT PANEL ══ */}
+              </section>
             </div>
           </div>
         </div>

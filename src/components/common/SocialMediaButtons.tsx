@@ -83,6 +83,13 @@ export default function SocialMediaButtons({
   const dimension = size === 'large' ? 48 : 44;
   const isDark = theme === 'dark';
 
+  const configuredPlatforms = PLATFORMS.filter((platform) => {
+    const rawUrl = SOCIAL_LINKS[platform.id]?.trim();
+    return Boolean(rawUrl && rawUrl.startsWith('http'));
+  });
+  const hasConfigured = configuredPlatforms.length > 0;
+  const visiblePlatforms = hasConfigured ? configuredPlatforms : PLATFORMS;
+
   const justifyMap = {
     left: 'flex-start',
     center: 'center',
@@ -103,7 +110,7 @@ export default function SocialMediaButtons({
           gap: '0.625rem',
         }}
       >
-        {PLATFORMS.map((platform) => {
+        {visiblePlatforms.map((platform) => {
           const rawUrl = SOCIAL_LINKS[platform.id]?.trim();
           const isConfigured = Boolean(rawUrl && rawUrl.startsWith('http'));
 
@@ -265,7 +272,7 @@ export default function SocialMediaButtons({
         })}
       </div>
 
-      {showStatusNotice && (
+      {showStatusNotice && !hasConfigured && (
         <div
           style={{
             fontSize: '0.6875rem',

@@ -27,6 +27,7 @@ export default function WhatsAppFloat() {
       {/* Backdrop — close panel when clicking outside */}
       {open && (
         <div
+          className="whatsapp-float-backdrop"
           onClick={() => setOpen(false)}
           style={{ position: 'fixed', inset: 0, zIndex: 998 }}
         />

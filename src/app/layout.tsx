@@ -6,7 +6,7 @@ import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
 import ComplianceBanner from "@/components/layout/ComplianceBanner";
 import BackToTop from "@/components/layout/BackToTop";
 
-import { BUSINESS_PHONE, BUSINESS_EMAIL, BUSINESS_ADDRESS } from "@/lib/constants";
+import { BUSINESS_PHONE, BUSINESS_EMAIL, BUSINESS_ADDRESS, SOCIAL_LINKS } from "@/lib/constants";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -131,6 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               },
               telephone: BUSINESS_PHONE,
               email: BUSINESS_EMAIL,
+              sameAs: Object.values(SOCIAL_LINKS).filter((url) => url.trim().startsWith("http")),
               founder: {
                 "@type": "Person",
                 name: "Manoj Dhakar",

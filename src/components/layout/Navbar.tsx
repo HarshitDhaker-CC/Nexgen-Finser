@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { useScroll, useSpring, motion } from "framer-motion";
 import { AMFI_ARN, AMFI_TAGLINE, BUSINESS_PHONE, BUSINESS_PHONE_RAW } from "@/lib/constants";
@@ -44,7 +45,8 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const mobileDrawerRef = useRef<HTMLDialogElement>(null);
-  const [activeSection, setActiveSection] = useState<string>("/");
+  const pathname = usePathname();
+  const activeNavHref = pathname.startsWith("/tools/") ? "/tools/wealth-studio" : pathname;
   const desktopNavRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,28 +61,6 @@ export default function Navbar() {
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 400, damping: 40 });
-
-  // Track active section
-  useEffect(() => {
-    const sectionIds = ["hero", "about-preview", "services", "tools-preview", "faq", "contact-cta"];
-    const hrefs = ["/", "/about", "/services", "/tools/wealth-studio", "/#faq", "/contact"];
-    const observerRef = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = sectionIds.indexOf(entry.target.id);
-            if (idx !== -1) setActiveSection(hrefs[idx]);
-          }
-        });
-      },
-      { rootMargin: "-30% 0px -60% 0px" }
-    );
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observerRef.observe(el);
-    });
-    return () => observerRef.disconnect();
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -191,6 +171,7 @@ export default function Navbar() {
                       onClick={() => setActiveDropdown(activeDropdown === link.label ? null : link.label)}
                       aria-expanded={activeDropdown === link.label}
                       aria-label={`${link.label} menu`}
+                      className={activeNavHref === link.href ? "nav-current-group" : undefined}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -267,6 +248,7 @@ export default function Navbar() {
                             <Link
                               key={child.href}
                               href={child.href}
+                              aria-current={pathname === child.href ? "page" : undefined}
                               onClick={() => setActiveDropdown(null)}
                               style={{
                                 display: "block",
@@ -314,16 +296,17 @@ export default function Navbar() {
                   <Link
                     key={link.label}
                     href={link.href}
+                    aria-current={pathname === link.href ? "page" : undefined}
                     style={{
                       padding: "0.5rem 0.875rem",
                       fontFamily: "'Work Sans', sans-serif",
-                      fontWeight: activeSection === link.href ? 600 : 500,
+                      fontWeight: activeNavHref === link.href ? 600 : 500,
                       fontSize: "0.9375rem",
-                      color: activeSection === link.href ? "var(--gold-dark)" : "var(--text-secondary)",
+                      color: activeNavHref === link.href ? "var(--gold-dark)" : "var(--text-secondary)",
                       textDecoration: "none",
                       borderRadius: "0.5rem",
                       transition: "color 0.2s, background 0.2s",
-                      borderBottom: activeSection === link.href ? "2px solid var(--gold)" : "2px solid transparent",
+                      borderBottom: activeNavHref === link.href ? "2px solid var(--gold)" : "2px solid transparent",
                       paddingBottom: "calc(0.5rem - 2px)",
                     }}
                     onMouseEnter={(e) => {
@@ -331,7 +314,7 @@ export default function Navbar() {
                       (e.currentTarget as HTMLElement).style.background = "rgba(11,31,58,0.04)";
                     }}
                     onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.color = activeSection === link.href ? "var(--gold-dark)" : "var(--text-secondary)";
+                      (e.currentTarget as HTMLElement).style.color = activeNavHref === link.href ? "var(--gold-dark)" : "var(--text-secondary)";
                       (e.currentTarget as HTMLElement).style.background = "transparent";
                     }}
                   >
@@ -427,12 +410,12 @@ export default function Navbar() {
                   </summary>
                   <div className="mobile-nav-sublinks">
                     {link.href === "/services" && (
-                      <Link href={link.href} onNavigate={closeMobileDrawer}>
+                      <Link href={link.href} aria-current={pathname === link.href ? "page" : undefined} onNavigate={closeMobileDrawer}>
                         All services
                       </Link>
                     )}
                     {link.children.map((child) => (
-                      <Link key={child.href} href={child.href} onNavigate={closeMobileDrawer}>
+                      <Link key={child.href} href={child.href} aria-current={pathname === child.href ? "page" : undefined} onNavigate={closeMobileDrawer}>
                         {child.label}
                       </Link>
                     ))}
@@ -443,6 +426,7 @@ export default function Navbar() {
                   key={link.label}
                   href={link.href}
                   className="mobile-nav-row"
+                  aria-current={pathname === link.href ? "page" : undefined}
                   onNavigate={closeMobileDrawer}
                 >
                   {link.label}

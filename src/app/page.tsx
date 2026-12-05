@@ -4,13 +4,12 @@ import Image from 'next/image';
 import {
   TrendingUp, Calendar, Shield, BookOpen,
   Percent, Target, CheckCircle2, Phone,
-  MessageCircle, Mail, ArrowRight, ChevronDown,
+  MessageCircle, Mail, ArrowRight,
   Star, Play, BarChart3,
 } from 'lucide-react';
 
 // Client components
 import HeroCanvas from '@/components/home/HeroCanvas';
-// import TrustStats from '@/components/home/TrustStats';
 import LeadFormCard from '@/components/home/LeadFormCard';
 import FAQSection from '@/components/home/FAQSection';
 import MarketTicker from '@/components/home/MarketTicker';
@@ -112,180 +111,45 @@ const articles = [
   },
 ];
 
-// Sparkline SVG (server-renderable)
-function SparklineSVG({ color = '#C8A75D' }: { color?: string }) {
-  const pts = [10, 30, 20, 15, 25, 10, 18, 5, 12, 3].map((y, i) => `${i * 9},${y}`).join(' ');
-  return (
-    <svg width="80" height="32" viewBox="0 0 80 32" fill="none">
-      <polyline points={pts} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <polyline points={`${pts} 81,32 0,32`} fill={`${color}18`} stroke="none" />
-    </svg>
-  );
-}
-
 // ─── Page (Server Component) ──────────────────────────────────────────────────
 
 export default function HomePage() {
   return (
     <div id="home-content" style={{ overflowX: 'hidden' }}>
 
-      {/* ═══ SECTION 1 — HERO ════════════════════════════════════════════════ */}
-      <section
-        id="hero"
-        className="home-hero"
-        style={{
-          position: 'relative',
-          display: 'flex', alignItems: 'center',
-          background: 'linear-gradient(135deg, #070f1e 0%, #0B1F3A 45%, #132d54 100%)',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Hero background image */}
-        <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-          <Image
-            src="/images/hero-bg.png" alt=""
-            fill priority sizes="100vw" style={{ objectFit: 'cover', opacity: 0.12 }}
-          />
+      <section id="hero" className="home-hero">
+        <div className="home-hero-image">
+          <Image src="/images/hero-bg.png" alt="" fill priority sizes="100vw" style={{ objectFit: 'cover' }} />
         </div>
-
-        {/* Canvas overlay — client component */}
         <HeroCanvas />
-
-        {/* Mesh gradient overlays */}
-        <div style={{
-          position: 'absolute', inset: 0, zIndex: 1,
-          background: `
-            radial-gradient(ellipse 70% 70% at 80% 20%, rgba(200,167,93,0.08) 0%, transparent 60%),
-            radial-gradient(ellipse 50% 50% at 10% 80%, rgba(15,118,110,0.07) 0%, transparent 60%)
-          `,
-        }} />
-
-        {/* Content */}
-        <div className="container-custom home-hero-content" style={{ position: 'relative', zIndex: 2 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 'clamp(2rem, 5vw, 4rem)', alignItems: 'center' }}>
-
-            {/* Left Column */}
-            <div style={{ maxWidth: '600px' }}>
-              {/* Trust badges */}
-              <div className="animate-fadeInDown home-hero-badges" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {['AMFI Registered', '15+ Years', '2000+ Clients', 'AMFI Ethics'].map((badge) => (
-                  <span key={badge} style={{ padding: '0.3rem 0.75rem', border: '1px solid rgba(200,167,93,0.35)', borderRadius: '2rem', fontSize: '0.6875rem', fontFamily: "'Work Sans', sans-serif", fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgba(200,167,93,0.85)', background: 'rgba(200,167,93,0.07)' }}>
-                    {badge}
-                  </span>
-                ))}
-              </div>
-
-              <h1 className="animate-fadeInUp heading-display home-hero-heading" style={{ fontSize: 'clamp(2.1rem, 5vw, 4rem)', color: 'white', marginBottom: '1.25rem', lineHeight: 1.12 }}>
-                Transform Your Income Into{' '}
-                <span style={{ background: 'linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                  Long-Term Wealth
-                </span>
-              </h1>
-
-              <p className="animate-fadeInUp delay-200" style={{ fontSize: '1.0625rem', color: 'rgba(255,255,255,0.65)', marginBottom: '2rem', fontFamily: "'Work Sans', sans-serif", lineHeight: 1.7, letterSpacing: '0.01em' }}>
-                Mutual Funds&nbsp;&bull;&nbsp;SIP Planning&nbsp;&bull;&nbsp;Retirement Planning&nbsp;&bull;&nbsp;Goal-Based Wealth Creation
-              </p>
-
-              <div className="animate-fadeInUp delay-300 hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem' }}>
-                <Link href="/tools/wealth-studio" className="btn-primary" style={{ background: 'white', color: 'var(--navy)' }}>
-                  Start Your SIP Journey <ArrowRight size={16} />
-                </Link>
-                <Link href="/contact" className="btn-outline-gold">
-                  Portfolio Review
-                </Link>
-              </div>
-
-              {/* Mobile Credentials Highlight (compact for mobile screens) */}
-              <div className="lg:hidden animate-fadeInUp delay-300" style={{ marginBottom: '2rem' }}>
-                <div style={{ background: 'rgba(255,255,255,0.06)', backdropFilter: 'blur(12px)', border: '1px solid rgba(200,167,93,0.25)', borderRadius: '1rem', padding: '0.875rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(200,167,93,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold)', fontSize: '0.875rem', fontWeight: 700 }}>
-                      45+
-                    </div>
-                    <div>
-                      <div style={{ fontFamily: "'Work Sans', sans-serif", fontWeight: 700, color: 'white', fontSize: '0.8125rem', lineHeight: 1.2 }}>Partner AMCs</div>
-                      <div style={{ fontSize: '0.6875rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Inter', sans-serif" }}>Multi-category funds</div>
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right', borderLeft: '1px solid rgba(255,255,255,0.1)', paddingLeft: '0.75rem' }}>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, color: 'var(--gold)', fontSize: '0.9375rem', lineHeight: 1.2 }}>94.2%</div>
-                    <div style={{ fontSize: '0.6875rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif" }}>Goals Met</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Stats row */}
-              <div className="animate-fadeInUp delay-400" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 95px), 1fr))', gap: '1rem 1.5rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                {[
-                  { num: '₹50 Cr+', label: 'Mutual Fund AUM' },
-                  { num: '45+', label: 'Partner AMCs' },
-                  { num: '5000+', label: 'SIPs Facilitated' },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 'clamp(1.25rem, 3vw, 1.5rem)', fontWeight: 600, color: 'var(--gold)', marginBottom: '0.125rem' }}>
-                      {item.num}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif", letterSpacing: '0.04em' }}>
-                      {item.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Column — Floating Stat Cards (hidden on mobile) */}
-            <div className="hero-cards-col" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '1.25rem', paddingTop: '1rem' }}>
-
-              {/* Card 1 — Multi-AMC Schemes */}
-              <div className="animate-float" style={{ background: 'rgba(255,255,255,0.07)', backdropFilter: 'blur(20px)', border: '1px solid rgba(200,167,93,0.2)', borderRadius: '1.25rem', padding: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem', boxShadow: '0 8px 32px rgba(0,0,0,0.25)', animationDuration: '6s' }}>
-                <div>
-                  <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif", letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.375rem' }}>Curated Schemes</div>
-                  <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '2rem', fontWeight: 700, color: 'var(--gold)', lineHeight: 1 }}>45+ AMCs</div>
-                  <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', marginTop: '0.25rem', fontFamily: 'Inter, sans-serif' }}>Equity, Debt & Hybrid</div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.25rem' }}>
-                  <SparklineSVG color="#C8A75D" />
-                  <div style={{ padding: '0.25rem 0.625rem', borderRadius: '1rem', background: 'rgba(200,167,93,0.15)', border: '1px solid rgba(200,167,93,0.3)', fontSize: '0.6875rem', color: 'var(--gold)', fontFamily: "'Work Sans', sans-serif", fontWeight: 600 }}>✓ Multi-Category</div>
-                </div>
-              </div>
-
-              {/* Card 2 — Active SIPs */}
-              <div className="animate-float" style={{ background: 'rgba(255,255,255,0.07)', backdropFilter: 'blur(20px)', border: '1px solid rgba(200,167,93,0.2)', borderRadius: '1.25rem', padding: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 8px 32px rgba(0,0,0,0.25)', animationDelay: '1.5s', animationDuration: '7s', marginLeft: 'clamp(0rem, 5vw, 2rem)', maxWidth: '100%' }}>
-                <div>
-                  <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif", letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.375rem' }}>Active SIPs</div>
-                  <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '2rem', fontWeight: 700, color: 'var(--gold)', lineHeight: 1 }}>2,847</div>
-                  <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', marginTop: '0.25rem', fontFamily: 'Inter, sans-serif' }}>Across 45+ fund schemes</div>
-                </div>
-                <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'rgba(200,167,93,0.15)', border: '1px solid rgba(200,167,93,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Calendar size={22} color="var(--gold)" />
-                </div>
-              </div>
-
-              {/* Card 3 — Goal Achievement */}
-              <div className="animate-float" style={{ background: 'rgba(255,255,255,0.07)', backdropFilter: 'blur(20px)', border: '1px solid rgba(200,167,93,0.2)', borderRadius: '1.25rem', padding: '1.5rem', boxShadow: '0 8px 32px rgba(0,0,0,0.25)', animationDelay: '0.75s', animationDuration: '8s' }}>
-                <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', fontFamily: "'Work Sans', sans-serif", letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>Goal Achievement Rate</div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-                  <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '2rem', fontWeight: 700, color: 'white', lineHeight: 1 }}>94.2%</div>
-                  <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', fontFamily: 'Inter, sans-serif' }}>200+ goals met</div>
-                </div>
-                <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '4px', height: '6px', overflow: 'hidden' }}>
-                  <div style={{ width: '94.2%', height: '100%', background: 'linear-gradient(90deg, var(--gold-dark), var(--gold-light))', borderRadius: '4px', boxShadow: '0 0 8px rgba(200,167,93,0.5)' }} />
-                </div>
-              </div>
+        <div className="container-custom home-hero-content">
+          <div>
+            <p className="home-hero-eyebrow">AMFI-registered distributor in Kota</p>
+            <h1>Invest for what<br className="home-hero-break" /> <span>comes next.</span></h1>
+            <p className="home-hero-description">
+              Plan your monthly investments, retirement, or another long-term goal with Nexgen Finser.
+            </p>
+            <div className="home-hero-actions">
+              <Link href="/tools/sip-calculator" className="btn-gold">
+                Try the SIP calculator <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link href="/contact#send-message" className="btn-outline-gold">Talk to us</Link>
             </div>
           </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div style={{ position: 'absolute', bottom: '2rem', left: '50%', transform: 'translateX(-50%)', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', color: 'rgba(255,255,255,0.35)', animation: 'float2 2.5s ease-in-out infinite' }}>
-          <span style={{ fontSize: '0.6875rem', fontFamily: "'Work Sans', sans-serif", letterSpacing: '0.12em', textTransform: 'uppercase' }}>Scroll</span>
-          <ChevronDown size={18} />
+          <aside className="home-hero-tool" aria-labelledby="home-hero-tool-title">
+            <BarChart3 size={26} aria-hidden="true" />
+            <div>
+              <h2 id="home-hero-tool-title">Wealth Projection Studio</h2>
+              <p>Model contributions, growth, and withdrawals in one projection.</p>
+            </div>
+            <Link href="/tools/wealth-studio">
+              Open Wealth Studio <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </aside>
         </div>
       </section>
 
-      {/* ═══ SECTION 2 — TRUST STATS ═════════════════════════════════════════ */}
       <MarketTicker />
-      {/* <TrustStats /> */}
 
       {/* ═══ SECTION 3 — ABOUT PREVIEW ══════════════════════════════════════ */}
       <section style={{ background: 'var(--bg-light)', padding: 'clamp(3rem, 6vw, 5rem) 0' }}>
