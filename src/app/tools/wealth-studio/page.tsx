@@ -593,7 +593,7 @@ export default function WealthStudioPage() {
             </div>
 
             {/* Two-column layout */}
-            <div className="ws-layout" style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: '2rem', alignItems: 'start' }}>
+            <div className="ws-layout" style={{ display: 'grid', gridTemplateColumns: '380px minmax(0, 1fr)', gap: '2rem', alignItems: 'start' }}>
 
               {/* ══ LEFT PANEL: Inputs ══ */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -1071,14 +1071,14 @@ export default function WealthStudioPage() {
                 {/* ── Year-wise Table ── */}
                 <div style={{ background: 'white', borderRadius: '1.25rem', border: '1px solid #e5e7eb', overflow: 'hidden', boxShadow: '0 4px 20px rgba(11,31,58,0.06)' }}>
                   <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <h3 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: '1.0625rem', color: 'var(--navy)' }}>
+                    <h3 id="wealth-projection-table-title" style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: '1.0625rem', color: 'var(--navy)' }}>
                       Year-Wise Projection
                     </h3>
                     <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontFamily: "'Work Sans', sans-serif" }}>
                       {result.yearlyData.length} years · All values in {currency}
                     </span>
                   </div>
-                  <div className="table-scroll-container" style={{ maxHeight: 400, overflowY: 'auto', overflowX: 'auto' }}>
+                  <div className="table-scroll-container" role="region" aria-labelledby="wealth-projection-table-title" tabIndex={0} style={{ maxHeight: 400, overflowY: 'auto', overflowX: 'auto' }}>
                     <table className="premium-table" style={{ width: '100%' }}>
                       <thead>
                         <tr>

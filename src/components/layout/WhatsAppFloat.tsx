@@ -47,6 +47,8 @@ export default function WhatsAppFloat() {
 
         {/* Quick message panel */}
         <div
+          id="whatsapp-quick-messages"
+          inert={!open}
           style={{
             background: 'white',
             borderRadius: '1rem',
@@ -113,6 +115,8 @@ export default function WhatsAppFloat() {
         <button
           onClick={() => setOpen((o) => !o)}
           aria-label="Chat on WhatsApp"
+          aria-expanded={open}
+          aria-controls="whatsapp-quick-messages"
           data-testid="whatsapp-float"
           className="whatsapp-main-btn"
           style={{

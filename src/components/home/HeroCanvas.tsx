@@ -178,14 +178,42 @@ export default function HeroCanvas() {
   }, []);
 
   useEffect(() => {
-    const cleanup = initCanvas();
-    return cleanup;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const allowAnimation = window.matchMedia('(min-width: 769px) and (prefers-reduced-motion: no-preference)');
+    let visible = false;
+    let stopAnimation: ReturnType<typeof initCanvas>;
+
+    const syncAnimation = () => {
+      if (visible && allowAnimation.matches) {
+        stopAnimation ??= initCanvas();
+      } else {
+        stopAnimation?.();
+        stopAnimation = undefined;
+        canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncAnimation();
+    });
+    observer.observe(canvas);
+    allowAnimation.addEventListener('change', syncAnimation);
+
+    return () => {
+      observer.disconnect();
+      allowAnimation.removeEventListener('change', syncAnimation);
+      stopAnimation?.();
+    };
   }, [initCanvas]);
 
   return (
     <canvas
       ref={canvasRef}
       id="hero-canvas"
+      aria-hidden="true"
       style={{
         position: 'absolute', inset: 0,
         width: '100%', height: '100%',

@@ -10,8 +10,8 @@ Built with modern web technologies: Next.js (App Router), React 19, TypeScript, 
 
 ### Prerequisites
 
-- Node.js: >= 20.x
-- npm: >= 10.x
+- Node.js: 24.x
+- npm: 11.x
 
 ### 1. Clone the Repository
 
@@ -23,7 +23,7 @@ cd Nexgen-Finser
 ### 2. Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 3. Configure Environment Variables

@@ -134,16 +134,16 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             {fields.map((f) => (
               <div key={f.name}>
-                <label style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem", letterSpacing: "0.02em" }}>{f.label}{f.required && <span style={{ color: "var(--gold)" }}>*</span>}</label>
+                <label htmlFor={`contact-${type}-${f.name}`} style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem", letterSpacing: "0.02em" }}>{f.label}{f.required && <span style={{ color: "var(--gold)" }}>*</span>}</label>
                 {f.type === "select" ? (
-                  <select value={values[f.name] || ""} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} required={f.required} className="input-premium" style={{ cursor: "pointer" }}>
+                  <select id={`contact-${type}-${f.name}`} name={f.name} value={values[f.name] || ""} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} required={f.required} className="input-premium" style={{ cursor: "pointer" }}>
                     <option value="">Select…</option>
                     {f.options?.map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 ) : f.type === "textarea" ? (
-                  <textarea rows={3} value={values[f.name] || ""} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} placeholder={f.placeholder} className="input-premium" style={{ resize: "vertical" }} />
+                  <textarea id={`contact-${type}-${f.name}`} name={f.name} rows={3} value={values[f.name] || ""} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} placeholder={f.placeholder} className="input-premium" style={{ resize: "vertical" }} />
                 ) : (
-                  <input type={f.type} value={values[f.name] || ""} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} placeholder={f.placeholder} required={f.required} className="input-premium" />
+                  <input id={`contact-${type}-${f.name}`} name={f.name} autoComplete={f.name === "phone" ? "tel" : f.name} type={f.type} value={values[f.name] || ""} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} placeholder={f.placeholder} required={f.required} className="input-premium" />
                 )}
               </div>
             ))}
@@ -319,22 +319,22 @@ export default function ContactPage() {
                   { key: "email", label: "Email Address", type: "email", placeholder: "your@email.com" },
                 ].map((f) => (
                   <div key={f.key}>
-                    <label style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>
+                    <label htmlFor={`contact-main-${f.key}`} style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>
                       {f.label} {f.required && <span style={{ color: "var(--gold)" }}>*</span>}
                     </label>
-                    <input type={f.type} value={formState[f.key as keyof typeof formState]} onChange={(e) => setFormState((s) => ({ ...s, [f.key]: e.target.value }))} placeholder={f.placeholder} required={f.required} className="input-premium" />
+                    <input id={`contact-main-${f.key}`} name={f.key} autoComplete={f.type === "text" ? "name" : f.type} type={f.type} value={formState[f.key as keyof typeof formState]} onChange={(e) => setFormState((s) => ({ ...s, [f.key]: e.target.value }))} placeholder={f.placeholder} required={f.required} className="input-premium" />
                   </div>
                 ))}
                 <div>
-                  <label style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Service Interest</label>
-                  <select value={formState.service} onChange={(e) => setFormState((s) => ({ ...s, service: e.target.value }))} className="input-premium" style={{ cursor: "pointer" }}>
+                  <label htmlFor="contact-main-service" style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Service Interest</label>
+                  <select id="contact-main-service" name="service" value={formState.service} onChange={(e) => setFormState((s) => ({ ...s, service: e.target.value }))} className="input-premium" style={{ cursor: "pointer" }}>
                     <option value="">Select a service…</option>
                     {["Mutual Fund Investments", "SIP Planning", "Retirement Planning", "Tax Saving (ELSS)", "Child Education Planning", "Goal-Based Planning", "General Inquiry"].map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Message</label>
-                  <textarea rows={4} value={formState.message} onChange={(e) => setFormState((s) => ({ ...s, message: e.target.value }))} placeholder="Tell us about your financial goals…" className="input-premium" style={{ resize: "vertical" }} />
+                  <label htmlFor="contact-main-message" style={{ display: "block", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.375rem" }}>Message</label>
+                  <textarea id="contact-main-message" name="message" rows={4} value={formState.message} onChange={(e) => setFormState((s) => ({ ...s, message: e.target.value }))} placeholder="Tell us about your financial goals…" className="input-premium" style={{ resize: "vertical" }} />
                 </div>
                 <button type="submit" disabled={mainFormLoading} className="btn-primary" style={{ justifyContent: "center", marginTop: "0.25rem", opacity: mainFormLoading ? 0.7 : 1, cursor: mainFormLoading ? 'not-allowed' : 'pointer' }}>
                   {mainFormLoading ? (

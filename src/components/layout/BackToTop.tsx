@@ -11,12 +11,13 @@ export default function BackToTop() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToTop = () => window.scrollTo({ top: 0 });
 
   return (
     <button
       onClick={scrollToTop}
       aria-label="Back to top"
+      disabled={!visible}
       className="back-to-top-btn"
       style={{
         position: 'fixed',

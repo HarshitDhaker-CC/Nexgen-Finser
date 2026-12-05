@@ -132,8 +132,9 @@ export default function HomePage() {
       {/* ═══ SECTION 1 — HERO ════════════════════════════════════════════════ */}
       <section
         id="hero"
+        className="home-hero"
         style={{
-          position: 'relative', minHeight: '100vh',
+          position: 'relative',
           display: 'flex', alignItems: 'center',
           background: 'linear-gradient(135deg, #070f1e 0%, #0B1F3A 45%, #132d54 100%)',
           overflow: 'hidden',
@@ -142,7 +143,7 @@ export default function HomePage() {
         {/* Hero background image */}
         <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
           <Image
-            src="/images/hero-bg.png" alt="Hero background"
+            src="/images/hero-bg.png" alt=""
             fill priority sizes="100vw" style={{ objectFit: 'cover', opacity: 0.12 }}
           />
         </div>
@@ -160,13 +161,13 @@ export default function HomePage() {
         }} />
 
         {/* Content */}
-        <div className="container-custom" style={{ position: 'relative', zIndex: 2, padding: 'clamp(4rem, 9vw, 7rem) var(--container-px) clamp(3rem, 6vw, 5rem)' }}>
+        <div className="container-custom home-hero-content" style={{ position: 'relative', zIndex: 2 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 'clamp(2rem, 5vw, 4rem)', alignItems: 'center' }}>
 
             {/* Left Column */}
             <div style={{ maxWidth: '600px' }}>
               {/* Trust badges */}
-              <div className="animate-fadeInDown" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.75rem' }}>
+              <div className="animate-fadeInDown home-hero-badges" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {['AMFI Registered', '15+ Years', '2000+ Clients', 'AMFI Ethics'].map((badge) => (
                   <span key={badge} style={{ padding: '0.3rem 0.75rem', border: '1px solid rgba(200,167,93,0.35)', borderRadius: '2rem', fontSize: '0.6875rem', fontFamily: "'Work Sans', sans-serif", fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgba(200,167,93,0.85)', background: 'rgba(200,167,93,0.07)' }}>
                     {badge}
@@ -174,7 +175,7 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <h1 className="animate-fadeInUp heading-display" style={{ fontSize: 'clamp(2.1rem, 5vw, 4rem)', color: 'white', marginBottom: '1.25rem', lineHeight: 1.12 }}>
+              <h1 className="animate-fadeInUp heading-display home-hero-heading" style={{ fontSize: 'clamp(2.1rem, 5vw, 4rem)', color: 'white', marginBottom: '1.25rem', lineHeight: 1.12 }}>
                 Transform Your Income Into{' '}
                 <span style={{ background: 'linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                   Long-Term Wealth
@@ -185,7 +186,7 @@ export default function HomePage() {
                 Mutual Funds&nbsp;&bull;&nbsp;SIP Planning&nbsp;&bull;&nbsp;Retirement Planning&nbsp;&bull;&nbsp;Goal-Based Wealth Creation
               </p>
 
-              <div className="animate-fadeInUp delay-300 hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem', marginBottom: '2.5rem' }}>
+              <div className="animate-fadeInUp delay-300 hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem' }}>
                 <Link href="/tools/wealth-studio" className="btn-primary" style={{ background: 'white', color: 'var(--navy)' }}>
                   Start Your SIP Journey <ArrowRight size={16} />
                 </Link>
