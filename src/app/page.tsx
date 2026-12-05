@@ -10,7 +10,7 @@ import {
 
 // Client components
 import HeroCanvas from '@/components/home/HeroCanvas';
-import TrustStats from '@/components/home/TrustStats';
+// import TrustStats from '@/components/home/TrustStats';
 import LeadFormCard from '@/components/home/LeadFormCard';
 import FAQSection from '@/components/home/FAQSection';
 import MarketTicker from '@/components/home/MarketTicker';
@@ -284,7 +284,7 @@ export default function HomePage() {
 
       {/* ═══ SECTION 2 — TRUST STATS ═════════════════════════════════════════ */}
       <MarketTicker />
-      <TrustStats />
+      {/* <TrustStats /> */}
 
       {/* ═══ SECTION 3 — ABOUT PREVIEW ══════════════════════════════════════ */}
       <section style={{ background: 'var(--bg-light)', padding: 'clamp(3rem, 6vw, 5rem) 0' }}>
