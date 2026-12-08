@@ -3,12 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { useScroll, useSpring, motion } from "framer-motion";
 import { AMFI_ARN, AMFI_TAGLINE, BUSINESS_PHONE, BUSINESS_PHONE_RAW } from "@/lib/constants";
-
-const PHONE_HREF = `tel:${BUSINESS_PHONE_RAW}`;
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -44,9 +41,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const mobileDrawerRef = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
-  const activeNavHref = pathname.startsWith("/tools/") ? "/tools/wealth-studio" : pathname;
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string>("/");
   const desktopNavRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,6 +58,28 @@ export default function Navbar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 400, damping: 40 });
 
+  // Track active section
+  useEffect(() => {
+    const sectionIds = ["hero", "about-preview", "services", "tools-preview", "faq", "contact-cta"];
+    const hrefs = ["/", "/about", "/services", "/tools/wealth-studio", "/#faq", "/contact"];
+    const observerRef = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = sectionIds.indexOf(entry.target.id);
+            if (idx !== -1) setActiveSection(hrefs[idx]);
+          }
+        });
+      },
+      { rootMargin: "-30% 0px -60% 0px" }
+    );
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observerRef.observe(el);
+    });
+    return () => observerRef.disconnect();
+  }, []);
+
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -69,20 +87,21 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = (event: MediaQueryListEvent) => {
-      if (event.matches) mobileDrawerRef.current?.close();
+    if (isOpen) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
+    return () => { document.body.style.overflow = ""; };
+  }, [isOpen]);
+
+  // Support Escape key to close mobile drawer
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        setIsOpen(false);
+      }
     };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
-
-  const openMobileDrawer = () => {
-    mobileDrawerRef.current?.showModal();
-    setIsOpen(true);
-  };
-
-  const closeMobileDrawer = () => mobileDrawerRef.current?.close();
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   return (
     <>
@@ -171,7 +190,6 @@ export default function Navbar() {
                       onClick={() => setActiveDropdown(activeDropdown === link.label ? null : link.label)}
                       aria-expanded={activeDropdown === link.label}
                       aria-label={`${link.label} menu`}
-                      className={activeNavHref === link.href ? "nav-current-group" : undefined}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -248,7 +266,6 @@ export default function Navbar() {
                             <Link
                               key={child.href}
                               href={child.href}
-                              aria-current={pathname === child.href ? "page" : undefined}
                               onClick={() => setActiveDropdown(null)}
                               style={{
                                 display: "block",
@@ -296,17 +313,16 @@ export default function Navbar() {
                   <Link
                     key={link.label}
                     href={link.href}
-                    aria-current={pathname === link.href ? "page" : undefined}
                     style={{
                       padding: "0.5rem 0.875rem",
                       fontFamily: "'Work Sans', sans-serif",
-                      fontWeight: activeNavHref === link.href ? 600 : 500,
+                      fontWeight: activeSection === link.href ? 600 : 500,
                       fontSize: "0.9375rem",
-                      color: activeNavHref === link.href ? "var(--gold-dark)" : "var(--text-secondary)",
+                      color: activeSection === link.href ? "var(--gold-dark)" : "var(--text-secondary)",
                       textDecoration: "none",
                       borderRadius: "0.5rem",
                       transition: "color 0.2s, background 0.2s",
-                      borderBottom: activeNavHref === link.href ? "2px solid var(--gold)" : "2px solid transparent",
+                      borderBottom: activeSection === link.href ? "2px solid var(--gold)" : "2px solid transparent",
                       paddingBottom: "calc(0.5rem - 2px)",
                     }}
                     onMouseEnter={(e) => {
@@ -314,7 +330,7 @@ export default function Navbar() {
                       (e.currentTarget as HTMLElement).style.background = "rgba(11,31,58,0.04)";
                     }}
                     onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.color = activeNavHref === link.href ? "var(--gold-dark)" : "var(--text-secondary)";
+                      (e.currentTarget as HTMLElement).style.color = activeSection === link.href ? "var(--gold-dark)" : "var(--text-secondary)";
                       (e.currentTarget as HTMLElement).style.background = "transparent";
                     }}
                   >
@@ -328,7 +344,7 @@ export default function Navbar() {
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
               <div className="nav-desktop-cta">
                 <a
-                  href={PHONE_HREF}
+                  href={`tel:${BUSINESS_PHONE_RAW}`}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -352,9 +368,7 @@ export default function Navbar() {
                 </Link>
               </div>
               <button
-                type="button"
-                onClick={openMobileDrawer}
-                aria-haspopup="dialog"
+                onClick={() => setIsOpen(!isOpen)}
                 className="nav-mobile-hamburger"
                 style={{
                   background: "none",
@@ -366,89 +380,235 @@ export default function Navbar() {
                   cursor: "pointer",
                   color: "var(--navy)",
                 }}
-                aria-label="Open navigation menu"
+                aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
                 aria-expanded={isOpen}
                 aria-controls="mobile-navigation-drawer"
               >
-                <Menu size={22} />
+                {isOpen ? <X size={22} /> : <Menu size={22} />}
               </button>
             </div>
           </nav>
         </div>
       </header>
 
-      <dialog
-        ref={mobileDrawerRef}
-        id="mobile-navigation-drawer"
-        className="mobile-nav-dialog"
-        aria-labelledby="mobile-navigation-title"
-        onClose={() => setIsOpen(false)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) closeMobileDrawer();
-        }}
-      >
-        <div className="mobile-nav-content">
-          <div className="mobile-nav-header">
-            <h2 id="mobile-navigation-title">Nexgen Finser</h2>
-            <button
-              type="button"
-              className="mobile-nav-close"
-              onClick={closeMobileDrawer}
-              aria-label="Close navigation menu"
-            >
-              <X size={24} />
-            </button>
-          </div>
-
-          <nav className="mobile-nav-links" aria-label="Mobile navigation">
-            {navLinks.map((link) =>
-              link.children ? (
-                <details key={link.label} name="mobile-nav-group">
-                  <summary className="mobile-nav-row">
-                    {link.label}
-                    <ChevronDown size={18} aria-hidden="true" />
-                  </summary>
-                  <div className="mobile-nav-sublinks">
-                    {link.href === "/services" && (
-                      <Link href={link.href} aria-current={pathname === link.href ? "page" : undefined} onNavigate={closeMobileDrawer}>
-                        All services
+      {/* Mobile Drawer */}
+      {isOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 200,
+            background: "rgba(11,31,58,0.5)",
+            backdropFilter: "blur(4px)",
+          }}
+          onClick={() => setIsOpen(false)}
+        >
+          <div
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation Menu"
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: "min(320px, 90vw)",
+              background: "white",
+              padding: "1.5rem",
+              overflowY: "auto",
+              WebkitOverflowScrolling: "touch",
+              animation: "fadeInRight 0.3s ease-out",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem" }}>
+              <div
+                style={{
+                  fontFamily: "'Playfair Display', serif",
+                  fontWeight: 700,
+                  fontSize: "1.125rem",
+                  color: "var(--navy)",
+                }}
+              >
+                Nexgen Finser
+              </div>
+              <button
+                onClick={() => setIsOpen(false)}
+                aria-label="Close navigation menu"
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  color: "var(--navy)",
+                  minWidth: "44px",
+                  minHeight: "44px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "0.5rem",
+                }}
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <nav style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              {navLinks.map((link) =>
+                link.children ? (
+                  <div
+                    key={link.label}
+                    style={{
+                      borderBottom: "1px solid rgba(11,31,58,0.06)",
+                      paddingBottom: "0.25rem",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <Link
+                        href={link.href}
+                        onClick={() => setIsOpen(false)}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          minHeight: "44px",
+                          padding: "0.75rem 1rem",
+                          fontFamily: "'Work Sans', sans-serif",
+                          fontWeight: 600,
+                          fontSize: "1.0625rem",
+                          color: "var(--navy)",
+                          textDecoration: "none",
+                          flex: 1,
+                        }}
+                      >
+                        {link.label}
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => setMobileExpanded(mobileExpanded === link.label ? null : link.label)}
+                        aria-label={`Toggle ${link.label} menu`}
+                        aria-expanded={mobileExpanded === link.label}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          cursor: "pointer",
+                          minWidth: "44px",
+                          minHeight: "44px",
+                          padding: "0.5rem",
+                          color: "var(--navy)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          borderRadius: "0.375rem",
+                        }}
+                      >
+                        <ChevronDown
+                          size={18}
+                          style={{
+                            transform: mobileExpanded === link.label ? "rotate(180deg)" : "none",
+                            transition: "transform 0.2s",
+                          }}
+                        />
+                      </button>
+                    </div>
+                    {mobileExpanded === link.label && (
+                      <div style={{ padding: "0 0.5rem 0.5rem 1rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+                        <Link
+                          href={link.href}
+                          onClick={() => setIsOpen(false)}
+                          style={{
+                            padding: "0.5rem 0.75rem",
+                            fontFamily: "'Work Sans', sans-serif",
+                            fontWeight: 600,
+                            fontSize: "0.875rem",
+                            color: "var(--gold-dark)",
+                            textDecoration: "none",
+                            borderRadius: "0.375rem",
+                            background: "rgba(200,167,93,0.08)",
+                          }}
+                        >
+                          View All {link.label} →
+                        </Link>
+                        {link.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={() => setIsOpen(false)}
+                            style={{
+                              padding: "0.5rem 0.75rem",
+                              fontFamily: "'Work Sans', sans-serif",
+                              fontSize: "0.875rem",
+                              color: "var(--text-secondary)",
+                              textDecoration: "none",
+                              borderRadius: "0.375rem",
+                            }}
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
                     )}
-                    {link.children.map((child) => (
-                      <Link key={child.href} href={child.href} aria-current={pathname === child.href ? "page" : undefined} onNavigate={closeMobileDrawer}>
-                        {child.label}
-                      </Link>
-                    ))}
                   </div>
-                </details>
-              ) : (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className="mobile-nav-row"
-                  aria-current={pathname === link.href ? "page" : undefined}
-                  onNavigate={closeMobileDrawer}
-                >
-                  {link.label}
-                </Link>
-              )
-            )}
-          </nav>
-
-          <div className="mobile-nav-actions">
-            <Link href="/contact" onNavigate={closeMobileDrawer} className="btn-primary">
-              Connect With Us
-            </Link>
-            <a href={PHONE_HREF} className="btn-outline">
-              <Phone size={16} /> Call Now
-            </a>
+                ) : (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setIsOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "0.875rem 1rem",
+                      fontFamily: "'Work Sans', sans-serif",
+                      fontWeight: 500,
+                      fontSize: "1.0625rem",
+                      color: "var(--navy)",
+                      textDecoration: "none",
+                      borderRadius: "0.625rem",
+                      borderBottom: "1px solid rgba(11,31,58,0.06)",
+                    }}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              )}
+            </nav>
+            <div style={{ marginTop: "2rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <Link href="/contact" onClick={() => setIsOpen(false)} className="btn-primary" style={{ justifyContent: "center" }}>
+                Connect With Us
+              </Link>
+              <a
+                href={`tel:${BUSINESS_PHONE_RAW}`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "0.5rem",
+                  padding: "0.875rem",
+                  border: "1.5px solid var(--navy)",
+                  borderRadius: "0.625rem",
+                  fontFamily: "'Work Sans', sans-serif",
+                  fontWeight: 600,
+                  color: "var(--navy)",
+                  textDecoration: "none",
+                }}
+              >
+                <Phone size={16} />
+                Call Now
+              </a>
+            </div>
+            <div
+              style={{
+                marginTop: "2rem",
+                padding: "1rem",
+                background: "rgba(11,31,58,0.04)",
+                borderRadius: "0.75rem",
+                fontSize: "0.6875rem",
+                color: "var(--text-secondary)",
+                lineHeight: 1.5,
+              }}
+            >
+              AMFI Reg. {AMFI_ARN} · Mutual Fund investments are subject to market risks. Read all scheme-related documents carefully.
+            </div>
           </div>
-
-          <p className="mobile-nav-disclosure">
-            AMFI Reg. {AMFI_ARN} · Mutual Fund investments are subject to market risks. Read all scheme-related documents carefully.
-          </p>
         </div>
-      </dialog>
+      )}
     </>
   );
 }

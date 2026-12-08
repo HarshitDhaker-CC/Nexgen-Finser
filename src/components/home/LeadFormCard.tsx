@@ -108,7 +108,7 @@ export default function LeadFormCard({ type, title, description, icon }: LeadFor
       </div>
 
       {error && (
-        <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '0.75rem', color: '#dc2626', fontSize: '0.8125rem', lineHeight: 1.4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '0.75rem', color: '#dc2626', fontSize: '0.8125rem', lineHeight: 1.4 }}>
           <AlertCircle size={16} style={{ flexShrink: 0 }} />
           <span>{error}</span>
         </div>
@@ -121,16 +121,14 @@ export default function LeadFormCard({ type, title, description, icon }: LeadFor
           </label>
           <input
             id={`name-${type}`}
-            name="name"
             type="text"
-            autoComplete="name"
             required
             placeholder="Your Full Name"
             maxLength={100}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             className="input-premium"
-            style={{ width: '100%', fontFamily: 'Inter, sans-serif' }}
+            style={{ width: '100%', fontFamily: 'Inter, sans-serif', fontSize: '0.9375rem' }}
           />
         </div>
 
@@ -140,16 +138,14 @@ export default function LeadFormCard({ type, title, description, icon }: LeadFor
           </label>
           <input
             id={`phone-${type}`}
-            name="phone"
             type="tel"
-            autoComplete="tel"
             required
             placeholder="10-digit mobile number"
             maxLength={15}
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             className="input-premium"
-            style={{ width: '100%', fontFamily: 'Inter, sans-serif' }}
+            style={{ width: '100%', fontFamily: 'Inter, sans-serif', fontSize: '0.9375rem' }}
           />
         </div>
 
@@ -159,14 +155,13 @@ export default function LeadFormCard({ type, title, description, icon }: LeadFor
           </label>
           <textarea
             id={`message-${type}`}
-            name="message"
             placeholder="How can we assist you?"
             rows={3}
             maxLength={1000}
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
             className="input-premium"
-            style={{ width: '100%', resize: 'none', fontFamily: 'Inter, sans-serif' }}
+            style={{ width: '100%', resize: 'none', fontFamily: 'Inter, sans-serif', fontSize: '0.9375rem' }}
           />
         </div>
 

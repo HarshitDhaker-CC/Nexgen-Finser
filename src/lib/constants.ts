@@ -47,6 +47,9 @@ export const BUSINESS_ADDRESS = {
 
 export const WHATSAPP_URL = `https://wa.me/${BUSINESS_PHONE_RAW}?text=${encodeURIComponent('Hello Nexgen Finser, I would like to know more about your mutual fund services.')}`;
 
+export const GOOGLE_MAPS_EMBED_URL =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d216.9143158970775!2d75.9529740092475!3d24.642523608676893!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39656d7218563921%3A0xbd0b45bca880e6d0!2snexgenfinser!5e1!3m2!1sen!2sin!4v1796493583373!5m2!1sen!2sin';
+
 /**
  * Nexgen Finser — Official Social Media Profile Links
  *
