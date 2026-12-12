@@ -3,20 +3,36 @@ import { cookies } from 'next/headers';
 
 export type AdminRole = 'super_admin' | 'business_admin';
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function getSupabasePublicUrl(): string | undefined {
-  return process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || process.env.SUPABASE_URL?.trim() || undefined;
+  const pubUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const srvUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  if (pubUrl && srvUrl && pubUrl !== srvUrl) {
+    console.error('[Security] NEXT_PUBLIC_SUPABASE_URL and SUPABASE_URL do not match.');
+    return undefined;
+  }
+  return pubUrl || srvUrl || undefined;
 }
 
 export function getSupabasePublishableKey(): string | undefined {
-  return process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || undefined;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!key) return undefined;
+  if (key.startsWith('sb_secret_')) {
+    console.error('[Security] NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must not contain a secret key.');
+    return undefined;
+  }
+  return key;
 }
 
 export function getSuperAdminUserId(): string | undefined {
-  return process.env.SUPER_ADMIN_USER_ID?.trim() || undefined;
+  const id = process.env.SUPER_ADMIN_USER_ID?.trim();
+  return id && UUID_REGEX.test(id) ? id : undefined;
 }
 
 export function getBusinessAdminUserId(): string | undefined {
-  return process.env.BUSINESS_ADMIN_USER_ID?.trim() || undefined;
+  const id = process.env.BUSINESS_ADMIN_USER_ID?.trim();
+  return id && UUID_REGEX.test(id) ? id : undefined;
 }
 
 /**

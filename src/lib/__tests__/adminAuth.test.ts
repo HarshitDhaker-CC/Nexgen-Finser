@@ -66,6 +66,23 @@ describe('Two-Role Single-Business Auth & Authorization', () => {
     expect(supabaseAuth.resolveAdminRole(SUPER_UUID)).toBeNull();
   });
 
+  it('rejects secret keys in NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, mismatched URLs, and invalid UUIDs', () => {
+    setValidSupabaseEnv();
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'sb_secret_accidental_leak';
+    expect(supabaseAuth.getSupabasePublishableKey()).toBeUndefined();
+    expect(supabaseAuth.isSupabaseAuthConfigured()).toBe(false);
+
+    setValidSupabaseEnv();
+    process.env.SUPABASE_URL = 'https://other.supabase.co';
+    expect(supabaseAuth.getSupabasePublicUrl()).toBeUndefined();
+    expect(supabaseAuth.isSupabaseAuthConfigured()).toBe(false);
+
+    setValidSupabaseEnv();
+    delete process.env.SUPABASE_URL;
+    process.env.SUPER_ADMIN_USER_ID = 'not-a-uuid';
+    expect(supabaseAuth.isSupabaseAuthConfigured()).toBe(false);
+  });
+
   it('resolves distinct super_admin and business_admin roles and rejects strangers', () => {
     setValidSupabaseEnv();
     expect(supabaseAuth.isSupabaseAuthConfigured()).toBe(true);
