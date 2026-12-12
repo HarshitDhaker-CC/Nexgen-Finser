@@ -4,6 +4,13 @@ import { AMFI_ARN } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
   description: 'Terms and Conditions for using the Nexgen Finser website and mutual fund distribution services.',
+  alternates: { canonical: 'https://nexgenfinser.com/terms' },
+  openGraph: {
+    title: 'Terms & Conditions | Nexgen Finser',
+    description: 'Terms and Conditions for using the Nexgen Finser website and mutual fund distribution services.',
+    url: 'https://nexgenfinser.com/terms',
+    images: [{ url: '/images/logo.png', width: 1024, height: 1024, alt: 'Nexgen Finser' }],
+  },
 };
 
 export default function TermsPage() {
