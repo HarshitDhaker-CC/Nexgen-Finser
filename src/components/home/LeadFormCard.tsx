@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { addLead } from '@/lib/storage';
 
 interface LeadForm {
   name: string;
@@ -59,14 +58,8 @@ export default function LeadFormCard({ type, title, description, icon }: LeadFor
       setError(null);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Network error';
-      // Attempt local storage backup only on network failure
-      try {
-        addLead({ type, name: trimmedName, phone: trimmedPhone, message: form.message.trim() });
-      } catch {
-        // ignore
-      }
-      setError(message.includes('fetch') || message.includes('Network') 
-        ? 'Network error. A local copy was saved, but please also WhatsApp or call us directly.' 
+      setError(message.includes('fetch') || message.includes('Network')
+        ? 'Connection error. Please try again or contact us directly via WhatsApp or phone.'
         : message);
     } finally {
       setLoading(false);

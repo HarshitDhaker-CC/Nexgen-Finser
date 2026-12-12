@@ -6,6 +6,7 @@ import {
   deleteLead,
   addNewsletterSubscriber,
   getNewsletterSubscribers,
+  deleteNewsletterSubscriber,
 } from '../serverStorage';
 
 describe('Server Storage Module', () => {
@@ -87,5 +88,41 @@ describe('Server Storage Module', () => {
     const subscribers = await getNewsletterSubscribers();
     const count = subscribers.filter((s) => s.email.toLowerCase() === subscriberEmail.toLowerCase()).length;
     expect(count).toBe(1);
+
+    const delRes = await deleteNewsletterSubscriber(subscriberEmail);
+    expect(delRes.success).toBe(true);
+    const afterDel = await getNewsletterSubscribers();
+    expect(afterDel.some((s) => s.email.toLowerCase() === subscriberEmail.toLowerCase())).toBe(false);
+  });
+
+  it('fails securely in production when Supabase is missing or partially configured', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevUrl = process.env.SUPABASE_URL;
+    const prevKey = process.env.SUPABASE_SECRET_KEY;
+
+    try {
+      (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+      process.env.SUPABASE_URL = 'https://example.supabase.co';
+      delete process.env.SUPABASE_SECRET_KEY;
+
+      const { hasSupabaseConfiguration } = await import('../supabaseStorage');
+      expect(hasSupabaseConfiguration()).toBe(false);
+
+      const addRes = await addLead({
+        name: 'Prod Guard Test',
+        phone: '9999911111',
+        type: 'callback',
+      });
+      expect(addRes.success).toBe(false);
+      expect(addRes.isConfigError).toBe(true);
+
+      await expect(getLeads()).rejects.toThrow(/Supabase is not configured in production/i);
+    } finally {
+      (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
+      if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
+      else delete process.env.SUPABASE_URL;
+      if (prevKey !== undefined) process.env.SUPABASE_SECRET_KEY = prevKey;
+      else delete process.env.SUPABASE_SECRET_KEY;
+    }
   });
 });
