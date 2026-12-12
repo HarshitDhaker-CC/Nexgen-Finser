@@ -4,6 +4,13 @@ import { AMFI_ARN } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'Privacy Policy for Nexgen Finser — how we collect, use, and protect your personal information.',
+  alternates: { canonical: 'https://nexgenfinser.com/privacy-policy' },
+  openGraph: {
+    title: 'Privacy Policy | Nexgen Finser',
+    description: 'Privacy Policy for Nexgen Finser — how we collect, use, and protect your personal information.',
+    url: 'https://nexgenfinser.com/privacy-policy',
+    images: [{ url: '/images/logo.png', width: 1024, height: 1024, alt: 'Nexgen Finser' }],
+  },
 };
 
 export default function PrivacyPolicyPage() {

@@ -15,11 +15,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://nexgenfinser.com"),
   title: {
-    default: "Nexgen Finser | Mutual Fund Distributor — SIP, ELSS & Retirement Planning, Kota",
+    default: "Nexgen Finser | Mutual Fund Distributor & SIP Planning",
     template: "%s | Nexgen Finser",
   },
+  applicationName: "Nexgen Finser",
   description:
-    "Nexgen Finser is an AMFI-registered Mutual Fund Distributor based in Kota, Rajasthan. Expert SIP planning, retirement corpus building, ELSS tax saving, and goal-based wealth creation through mutual funds.",
+    "AMFI-registered Mutual Fund Distributor offering mutual fund investment assistance, SIP planning, retirement planning and goal-based investing. Explore financial calculators and request a portfolio review.",
   keywords: [
     "Mutual Fund Distributor Kota",
     "SIP Investment Kota",
@@ -36,20 +37,22 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://nexgenfinser.com",
+    url: "https://nexgenfinser.com/",
     siteName: "Nexgen Finser",
-    title: "Nexgen Finser | AMFI-registered Mutual Fund Distributor, Kota",
+    title: "Nexgen Finser | Mutual Fund Distributor & SIP Planning",
     description:
-      "Transform your income into long-term wealth through mutual fund distribution, SIP planning, and goal-based investing. Based in Kota, Rajasthan.",
-    images: [{ url: "/images/logo.png", width: 1200, height: 630, alt: "Nexgen Finser" }],
+      "AMFI-registered Mutual Fund Distributor offering mutual fund investment assistance, SIP planning, retirement planning and goal-based investing. Explore financial calculators and request a portfolio review.",
+    images: [{ url: "/images/logo.png", width: 1024, height: 1024, alt: "Nexgen Finser" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nexgen Finser | Mutual Fund Distributor, Kota",
-    description: "AMFI-registered Mutual Fund Distributor — SIP, ELSS, Retirement Planning in Rajasthan.",
+    title: "Nexgen Finser | Mutual Fund Distributor & SIP Planning",
+    description:
+      "AMFI-registered Mutual Fund Distributor offering mutual fund investment assistance, SIP planning, retirement planning and goal-based investing.",
+    images: ["/images/logo.png"],
   },
   robots: { index: true, follow: true },
-  alternates: { canonical: "https://nexgenfinser.com" },
+  alternates: { canonical: "https://nexgenfinser.com/" },
 };
 
 const faqSchema = {
@@ -105,41 +108,80 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="icon" href="/images/logo.png" type="image/png" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "FinancialService",
-              name: "Nexgen Finser",
-              url: "https://nexgenfinser.com",
-              logo: "https://nexgenfinser.com/images/logo.png",
-              description:
-                "AMFI-registered Mutual Fund Distributor in Kota, Rajasthan (ARN-351221). Assisting investors with mutual fund distribution, systematic investment plans (SIP), and goal-based portfolio allocation.",
-              address: {
-                "@type": "PostalAddress",
-                streetAddress: BUSINESS_ADDRESS.street,
-                addressLocality: BUSINESS_ADDRESS.city,
-                addressRegion: BUSINESS_ADDRESS.state,
-                postalCode: BUSINESS_ADDRESS.postalCode,
-                addressCountry: BUSINESS_ADDRESS.country,
-              },
-              telephone: BUSINESS_PHONE,
-              email: BUSINESS_EMAIL,
-              sameAs: Object.values(SOCIAL_LINKS).filter((url) => url.trim().startsWith("http")),
-              founder: {
-                "@type": "Person",
-                name: "Manoj Dhakar",
-                jobTitle: "Founder, AMFI-registered Mutual Fund Distributor (ARN-351221)",
-              },
-              areaServed: ["Kota", "Rajasthan", "India"],
-              serviceType: [
-                "Mutual Fund Distribution",
-                "SIP Mutual Fund Facilitation",
-                "Retirement Goal Solutions",
-                "ELSS Tax Saving Mutual Funds",
-                "Goal-Based Mutual Fund Distribution",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": "https://nexgenfinser.com/#website",
+                  url: "https://nexgenfinser.com/",
+                  name: "Nexgen Finser",
+                  alternateName: "Nexgen Finser — Mutual Fund Distributor",
+                  inLanguage: "en-IN",
+                  publisher: { "@id": "https://nexgenfinser.com/#organization" },
+                },
+                {
+                  "@type": "Organization",
+                  "@id": "https://nexgenfinser.com/#organization",
+                  name: "Nexgen Finser",
+                  url: "https://nexgenfinser.com/",
+                  logo: {
+                    "@type": "ImageObject",
+                    url: "https://nexgenfinser.com/images/logo.png",
+                    width: 1024,
+                    height: 1024,
+                  },
+                  email: BUSINESS_EMAIL,
+                  telephone: BUSINESS_PHONE,
+                  address: {
+                    "@type": "PostalAddress",
+                    streetAddress: BUSINESS_ADDRESS.street,
+                    addressLocality: BUSINESS_ADDRESS.city,
+                    addressRegion: BUSINESS_ADDRESS.state,
+                    postalCode: BUSINESS_ADDRESS.postalCode,
+                    addressCountry: BUSINESS_ADDRESS.country,
+                  },
+                  founder: {
+                    "@type": "Person",
+                    name: "Manoj Dhakar",
+                    jobTitle: "Founder, AMFI-registered Mutual Fund Distributor (ARN-351221)",
+                  },
+                  sameAs: Object.values(SOCIAL_LINKS).filter((url) => url.trim().startsWith("http")),
+                },
+                {
+                  "@type": "FinancialService",
+                  "@id": "https://nexgenfinser.com/#financialservice",
+                  name: "Nexgen Finser",
+                  url: "https://nexgenfinser.com/",
+                  image: "https://nexgenfinser.com/images/logo.png",
+                  logo: "https://nexgenfinser.com/images/logo.png",
+                  parentOrganization: { "@id": "https://nexgenfinser.com/#organization" },
+                  description:
+                    "AMFI-registered Mutual Fund Distributor in Kota, Rajasthan (ARN-351221). Assisting investors with mutual fund distribution, systematic investment plans (SIP), retirement planning, and goal-based investing.",
+                  address: {
+                    "@type": "PostalAddress",
+                    streetAddress: BUSINESS_ADDRESS.street,
+                    addressLocality: BUSINESS_ADDRESS.city,
+                    addressRegion: BUSINESS_ADDRESS.state,
+                    postalCode: BUSINESS_ADDRESS.postalCode,
+                    addressCountry: BUSINESS_ADDRESS.country,
+                  },
+                  telephone: BUSINESS_PHONE,
+                  email: BUSINESS_EMAIL,
+                  sameAs: Object.values(SOCIAL_LINKS).filter((url) => url.trim().startsWith("http")),
+                  areaServed: ["Kota", "Rajasthan", "India"],
+                  serviceType: [
+                    "Mutual Fund Distribution",
+                    "SIP Planning",
+                    "Retirement Planning",
+                    "ELSS Tax Saving Mutual Funds",
+                    "Goal-Based Investing",
+                    "Portfolio Review",
+                  ],
+                },
               ],
             }),
           }}
