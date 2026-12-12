@@ -65,9 +65,21 @@ function writeToStorage(leads: Lead[]): void {
 
 function escapeCsvField(value: string | undefined): string {
   if (value === undefined || value === null) return '';
-  // Wrap in double-quotes and escape internal double-quotes
-  const escaped = value.toString().replace(/"/g, '""');
+  const raw = value.toString();
+  // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR)
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const escaped = safe.replace(/"/g, '""');
   return `"${escaped}"`;
+}
+
+/** Remove any legacy client-side lead PII from browser localStorage. */
+export function clearLegacyLocalLeads(): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore
+  }
 }
 
 // ─── Public CRUD API ──────────────────────────────────────────────────────────
@@ -193,6 +205,41 @@ export function exportLeadsCSV(leadsParam?: Lead[]): void {
   anchor.click();
 
   // Clean up — revoke the object URL after a short delay to allow the download
+  setTimeout(() => {
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  }, 150);
+}
+
+export interface NewsletterSubscriberExport {
+  email: string;
+  name?: string;
+  subscribedAt: string;
+}
+
+export function exportNewsletterCSV(subscribers: NewsletterSubscriberExport[]): void {
+  if (!isBrowser()) return;
+
+  const header = ['Email', 'Name', 'Subscribed At'].join(',');
+  const rows = subscribers.map((sub) =>
+    [
+      escapeCsvField(sub.email),
+      escapeCsvField(sub.name),
+      escapeCsvField(sub.subscribedAt),
+    ].join(',')
+  );
+
+  const csvContent = [header, ...rows].join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const timestamp = new Date().toISOString().slice(0, 10);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.setAttribute('download', `nexgen_newsletter_${timestamp}.csv`);
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+
   setTimeout(() => {
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);

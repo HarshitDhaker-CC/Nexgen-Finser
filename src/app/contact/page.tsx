@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Phone, Mail, MapPin, MessageCircle, Clock, CheckCircle2, Send } from "lucide-react";
-import { addLead, type LeadType } from "@/lib/storage";
+import { type LeadType } from "@/lib/storage";
 import { BUSINESS_PHONE, BUSINESS_PHONE_RAW, BUSINESS_EMAIL, BUSINESS_ADDRESS, GOOGLE_MAPS_EMBED_URL } from "@/lib/constants";
 import SocialMediaButtons from "@/components/common/SocialMediaButtons";
 
@@ -79,23 +79,8 @@ function LeadFormCard({ title, subtitle, type, fields, accentColor, onSuccess }:
       setTimeout(() => { setSubmitted(false); setValues({}); }, 4000);
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Network error';
-      // Local backup attempt
-      try {
-        addLead({
-          type,
-          name,
-          phone,
-          email: values.email?.trim() || undefined,
-          message: Object.entries(values)
-            .filter(([k]) => !['name', 'phone', 'email'].includes(k))
-            .map(([k, v]) => `${k}: ${v}`)
-            .join(' | '),
-        });
-      } catch {
-        // ignore
-      }
       setError(errMsg.includes('fetch') || errMsg.includes('Network')
-        ? 'Connection error. A backup was saved, but please also WhatsApp or call us directly.'
+        ? 'Connection error. Please try again or contact us directly via WhatsApp or phone.'
         : errMsg);
     } finally {
       setLoading(false);
@@ -242,19 +227,8 @@ export default function ContactPage() {
       setTimeout(() => { setFormSubmitted(false); setFormState({ name: "", phone: "", email: "", service: "", message: "" }); }, 5000);
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Network error';
-      try {
-        addLead({
-          type: "callback",
-          name,
-          phone,
-          email: formState.email.trim() || undefined,
-          message: `Service: ${formState.service}. ${formState.message.trim()}`
-        });
-      } catch {
-        // ignore
-      }
       showToast(errMsg.includes('fetch') || errMsg.includes('Network')
-        ? "⚠️ Network error. A local backup was saved. Please call or WhatsApp us directly."
+        ? "⚠️ Connection error. Please try again or call/WhatsApp us directly."
         : `⚠️ ${errMsg}`);
     } finally {
       setMainFormLoading(false);

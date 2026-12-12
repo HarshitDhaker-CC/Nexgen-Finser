@@ -21,7 +21,7 @@ type SubscriberRow = {
 type Table = 'leads' | 'newsletter_subscribers';
 
 export function hasSupabaseConfiguration(): boolean {
-  return Boolean(process.env.SUPABASE_URL || process.env.SUPABASE_SECRET_KEY);
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
 }
 
 async function request(table: Table, query: Record<string, string>, init: RequestInit = {}) {
@@ -113,5 +113,43 @@ export const supabaseStorage = {
         subscribed_at: subscriber.subscribedAt,
       }),
     });
+  },
+
+  async deleteNewsletterSubscriber(email: string): Promise<{ deleted: boolean; permissionDenied?: boolean }> {
+    const projectUrl = process.env.SUPABASE_URL;
+    const secretKey = process.env.SUPABASE_SECRET_KEY;
+    if (!projectUrl || !secretKey) throw new Error('Supabase storage is not fully configured');
+
+    const url = new URL('/rest/v1/newsletter_subscribers', projectUrl);
+    url.search = new URLSearchParams({ email: 'eq.' + email.toLowerCase().trim(), select: 'email' }).toString();
+    const headers = new Headers({
+      apikey: secretKey,
+      Prefer: 'return=representation',
+    });
+    if (!secretKey.startsWith('sb_secret_')) headers.set('Authorization', 'Bearer ' + secretKey);
+
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 401 || response.status === 403) {
+      return { deleted: false, permissionDenied: true };
+    }
+    if (!response.ok) {
+      throw new Error('Supabase newsletter_subscribers delete failed with status ' + response.status);
+    }
+    const rows = (await response.json()) as { email: string }[];
+    return { deleted: rows.length > 0 };
+  },
+
+  async checkConnection(): Promise<boolean> {
+    try {
+      await request('leads', { select: 'id', limit: '1' });
+      return true;
+    } catch {
+      return false;
+    }
   },
 };

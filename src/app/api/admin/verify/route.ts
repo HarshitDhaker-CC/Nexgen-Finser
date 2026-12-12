@@ -1,21 +1,21 @@
 import { NextRequest } from 'next/server';
 import { cookies } from 'next/headers';
 import { createHmac, timingSafeEqual } from 'crypto';
+import { z } from 'zod';
+import { getAdminSessionContext, verifySameOrigin } from '@/lib/adminAuth';
+import {
+  createSupabaseServerClient,
+  isLegacyAuthAllowed,
+  isSupabaseAuthConfigured,
+  resolveAdminRole,
+} from '@/lib/supabaseAuth';
+import { recordActivity } from '@/lib/activityLog';
 
 export const runtime = 'nodejs';
 
-// Attempt limit: 10 per 15 minutes per IP
 const attempts = new Map<string, { count: number; resetAt: number }>();
 const MAX_ATTEMPTS = 10;
-const WINDOW_MS = 15 * 60 * 1000; // 15 min
-
-function getAdminPassword(): string {
-  const pw = process.env.ADMIN_PASSWORD;
-  if (!pw) {
-    throw new Error('ADMIN_PASSWORD environment variable is not configured');
-  }
-  return pw;
-}
+const WINDOW_MS = 15 * 60 * 1000;
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
@@ -29,103 +29,196 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-/**
- * Sign a session token with HMAC-SHA256 using the admin password as key.
- * Format: base64(timestamp):base64(hmac)
- */
-function signToken(timestamp: number): string {
-  const pw = getAdminPassword();
+function signLegacyToken(timestamp: number, pw: string): string {
   const payload = String(timestamp);
   const mac = createHmac('sha256', pw).update(payload).digest('base64url');
   return `${Buffer.from(payload).toString('base64url')}.${mac}`;
 }
 
-export function verifyToken(token: string): boolean {
-  try {
-    const pw = process.env.ADMIN_PASSWORD;
-    if (!pw) return false;
-    const [payloadB64, mac] = token.split('.');
-    if (!payloadB64 || !mac) return false;
-    const payload = Buffer.from(payloadB64, 'base64url').toString();
-    const timestamp = parseInt(payload, 10);
-    if (isNaN(timestamp)) return false;
-    // Token expires after 8 hours
-    if (Date.now() - timestamp > 8 * 60 * 60 * 1000) return false;
-    const expected = createHmac('sha256', pw).update(payload).digest('base64url');
-    // Timing-safe comparison
-    const macBuf = Buffer.from(mac);
-    const expectedBuf = Buffer.from(expected);
-    if (macBuf.length !== expectedBuf.length) return false;
-    return timingSafeEqual(macBuf, expectedBuf);
-  } catch {
-    return false;
-  }
-}
-
 export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('nexgen_admin_session')?.value;
-  if (!token || !verifyToken(token)) {
-    return Response.json({ authenticated: false }, { status: 401 });
+  const ctx = await getAdminSessionContext();
+
+  if (!ctx.authenticated) {
+    return Response.json(
+      {
+        authenticated: false,
+        authMode: ctx.authMode,
+      },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
-  return Response.json({ authenticated: true });
+
+  return Response.json(
+    {
+      authenticated: true,
+      authMode: ctx.authMode,
+      role: ctx.role,
+      mfaRequired: ctx.mfaRequired,
+      mfaEnrolled: ctx.mfaEnrolled,
+      aal: ctx.aal ?? null,
+      expiresAt: ctx.expiresAt ?? null,
+      email: ctx.email ?? null,
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function POST(req: NextRequest) {
-  // Rate limit by IP
+  const originError = verifySameOrigin(req);
+  if (originError) return originError;
+
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   if (!checkRateLimit(ip)) {
     return Response.json(
       { success: false, error: 'Too many attempts. Try again later.' },
-      { status: 429 }
+      { status: 429, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
-  let password: unknown;
+  let body: unknown;
   try {
-    const body = await req.json() as { password?: unknown };
-    password = body.password;
+    body = await req.json();
   } catch {
     return Response.json({ success: false, error: 'Invalid request body' }, { status: 400 });
   }
 
-  if (typeof password !== 'string' || !password) {
-    return Response.json({ success: false, error: 'Password required' }, { status: 400 });
+  // ── Mode 1: Supabase Auth (super_admin or business_admin) ────────────────
+  if (isSupabaseAuthConfigured()) {
+    const parsed = z
+      .object({
+        email: z.string().email().max(254).trim().toLowerCase(),
+        password: z.string().min(1).max(200),
+      })
+      .safeParse(body);
+
+    if (!parsed.success) {
+      return Response.json(
+        { success: false, error: 'Email and password are required.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    try {
+      const supabase = await createSupabaseServerClient();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
+
+      const role = resolveAdminRole(data.user?.id);
+      if (error || !data.user || !role) {
+        if (data.user && !role) {
+          await supabase.auth.signOut({ scope: 'local' });
+        }
+        await recordActivity({
+          eventType: 'admin_login_failed',
+          actorId: data.user?.id || 'unknown',
+          actorRole: 'unknown',
+          targetType: 'auth',
+          ipAddress: ip,
+          metadata: { authMode: 'supabase' },
+        });
+        return Response.json(
+          { success: false, error: 'Invalid credentials.' },
+          { status: 401, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      const currentLevel = aalData?.currentLevel ?? 'aal1';
+      const nextLevel = aalData?.nextLevel ?? 'aal1';
+      const mfaEnrolled = nextLevel === 'aal2';
+      const mfaRequired = mfaEnrolled && currentLevel !== 'aal2';
+
+      await recordActivity({
+        eventType: 'admin_login_success',
+        actorId: data.user.id,
+        actorRole: role,
+        targetType: 'auth',
+        ipAddress: ip,
+        metadata: { authMode: 'supabase', aal: currentLevel, mfaRequired },
+      });
+
+      return Response.json(
+        {
+          success: true,
+          authMode: 'supabase',
+          role,
+          mfaRequired,
+          mfaEnrolled,
+          aal: currentLevel,
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    } catch {
+      return Response.json(
+        { success: false, error: 'The system is temporarily unavailable. Please try again.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
   }
 
-  let correct: string;
-  try {
-    correct = getAdminPassword();
-  } catch {
-    // ADMIN_PASSWORD not configured — fail safely
-    console.error('[Admin] ADMIN_PASSWORD env var is not set');
+  // ── Mode 2: Controlled Development-Only Legacy Fallback (super_admin) ────
+  if (isLegacyAuthAllowed()) {
+    const password = (body as { password?: unknown })?.password;
+    if (typeof password !== 'string' || !password) {
+      return Response.json({ success: false, error: 'Password required' }, { status: 400 });
+    }
+
+    const correct = process.env.ADMIN_PASSWORD!;
+    const correctBuf = Buffer.from(correct, 'utf8');
+    const inputBuf = Buffer.from(password, 'utf8');
+    const isCorrect =
+      correctBuf.length === inputBuf.length && timingSafeEqual(correctBuf, inputBuf);
+
+    if (!isCorrect) {
+      await recordActivity({
+        eventType: 'admin_login_failed',
+        actorId: 'legacy_dev_admin',
+        actorRole: 'super_admin',
+        targetType: 'auth',
+        ipAddress: ip,
+        metadata: { authMode: 'legacy_dev' },
+      });
+      return Response.json(
+        { success: false, error: 'Invalid credentials.' },
+        { status: 401, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    const token = signLegacyToken(Date.now(), correct);
+    const cookieStore = await cookies();
+    cookieStore.set('nexgen_admin_session', token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'strict',
+      path: '/',
+      maxAge: 8 * 60 * 60,
+    });
+
+    await recordActivity({
+      eventType: 'admin_login_success',
+      actorId: 'legacy_dev_admin',
+      actorRole: 'super_admin',
+      targetType: 'auth',
+      ipAddress: ip,
+      metadata: { authMode: 'legacy_dev' },
+    });
+
     return Response.json(
-      { success: false, error: 'Admin access is not configured on this server.' },
-      { status: 503 }
+      {
+        success: true,
+        authMode: 'legacy_dev',
+        role: 'super_admin',
+        mfaRequired: false,
+        mfaEnrolled: false,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
-  // Timing-safe password comparison
-  const correctBuf = Buffer.from(correct, 'utf8');
-  const inputBuf = Buffer.from(password, 'utf8');
-  const isCorrect =
-    correctBuf.length === inputBuf.length &&
-    timingSafeEqual(correctBuf, inputBuf);
-
-  if (!isCorrect) {
-    return Response.json({ success: false, error: 'Incorrect password' }, { status: 401 });
-  }
-
-  // Issue signed session token as HttpOnly cookie
-  const token = signToken(Date.now());
-  const cookieStore = await cookies();
-  cookieStore.set('nexgen_admin_session', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/',
-    maxAge: 8 * 60 * 60, // 8 hours
-  });
-
-  return Response.json({ success: true });
+  return Response.json(
+    { success: false, error: 'Admin authentication is not configured on this server.' },
+    { status: 503, headers: { 'Cache-Control': 'no-store' } }
+  );
 }

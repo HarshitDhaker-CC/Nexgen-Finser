@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
-import ComplianceBanner from "@/components/layout/ComplianceBanner";
-import BackToTop from "@/components/layout/BackToTop";
+import PublicShell from "@/components/layout/PublicShell";
 
 import { BUSINESS_PHONE, BUSINESS_EMAIL, BUSINESS_ADDRESS, SOCIAL_LINKS } from "@/lib/constants";
 
@@ -154,15 +150,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body suppressHydrationWarning>
-        <a href="#main-content" className="skip-to-content">
-          Skip to main content
-        </a>
-        <ComplianceBanner />
-        <Navbar />
-        <main id="main-content">{children}</main>
-        <Footer />
-        <WhatsAppFloat />
-        <BackToTop />
+        <PublicShell>{children}</PublicShell>
       </body>
     </html>
   );

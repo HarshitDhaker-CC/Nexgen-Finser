@@ -27,6 +27,16 @@ export interface NewsletterEntry {
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 
+function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+}
+
+function assertNonProductionFallbackAllowed(context: string): void {
+  if (isProductionRuntime()) {
+    throw new Error(`[Storage] ${context}: Supabase is not configured in production.`);
+  }
+}
+
 const DATA_DIR = path.join(process.cwd(), 'data');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const NEWSLETTER_FILE = path.join(DATA_DIR, 'newsletter.json');
@@ -108,6 +118,7 @@ function writeLocalJson<T>(filePath: string, data: T[]): boolean {
 // ─── Public Leads Storage API ────────────────────────────────────────────────
 export async function getLeads(): Promise<LeadEntry[]> {
   if (hasSupabaseConfiguration()) return supabaseStorage.getLeads();
+  assertNonProductionFallbackAllowed('getLeads');
 
   if (KV_URL && KV_TOKEN) {
     const remote = await kvGet<LeadEntry[]>('nexgen_leads');
@@ -134,6 +145,15 @@ export async function addLead(
       console.error('[Supabase] Could not save a lead.');
       return { success: false, error: 'Lead storage is temporarily unavailable.', isConfigError: true };
     }
+  }
+
+  if (isProductionRuntime()) {
+    console.error('[Storage] Supabase is not configured in production.');
+    return {
+      success: false,
+      error: 'Server lead storage is currently unavailable. Please contact us directly via WhatsApp or phone.',
+      isConfigError: true,
+    };
   }
 
   // 1. Try KV storage if configured
@@ -179,6 +199,10 @@ export async function updateLeadStatus(
     }
   }
 
+  if (isProductionRuntime()) {
+    return { success: false, error: 'Server lead storage is not configured in production.' };
+  }
+
   if (KV_URL && KV_TOKEN) {
     const existing = (await kvGet<LeadEntry[]>('nexgen_leads')) || [];
     const idx = existing.findIndex((l) => l.id === id);
@@ -209,6 +233,10 @@ export async function deleteLead(
     }
   }
 
+  if (isProductionRuntime()) {
+    return { success: false, error: 'Server lead storage is not configured in production.' };
+  }
+
   if (KV_URL && KV_TOKEN) {
     const existing = (await kvGet<LeadEntry[]>('nexgen_leads')) || [];
     const filtered = existing.filter((l) => l.id !== id);
@@ -225,6 +253,7 @@ export async function deleteLead(
 // ─── Public Newsletter Storage API ───────────────────────────────────────────
 export async function getNewsletterSubscribers(): Promise<NewsletterEntry[]> {
   if (hasSupabaseConfiguration()) return supabaseStorage.getNewsletterSubscribers();
+  assertNonProductionFallbackAllowed('getNewsletterSubscribers');
 
   if (KV_URL && KV_TOKEN) {
     const remote = await kvGet<NewsletterEntry[]>('nexgen_newsletter');
@@ -253,6 +282,14 @@ export async function addNewsletterSubscriber(
     }
   }
 
+  if (isProductionRuntime()) {
+    console.error('[Storage] Supabase is not configured in production.');
+    return {
+      success: false,
+      error: 'Newsletter storage is currently unavailable.',
+    };
+  }
+
   if (KV_URL && KV_TOKEN) {
     const existing = (await kvGet<NewsletterEntry[]>('nexgen_newsletter')) || [];
     if (!existing.some((s) => s.email === newSub.email)) {
@@ -277,4 +314,49 @@ export async function addNewsletterSubscriber(
     success: false,
     error: 'Newsletter storage is not configured on this server. Please set KV_REST_API_URL.',
   };
+}
+
+export async function deleteNewsletterSubscriber(
+  email: string
+): Promise<{ success: boolean; error?: string; status?: number }> {
+  const normalized = email.toLowerCase().trim();
+  if (!normalized) return { success: false, error: 'Email is required', status: 400 };
+
+  if (hasSupabaseConfiguration()) {
+    try {
+      const res = await supabaseStorage.deleteNewsletterSubscriber(normalized);
+      if (res.permissionDenied) {
+        return {
+          success: false,
+          error: 'Database DELETE permission on newsletter_subscribers is not granted yet. Apply migration 202612120001_grant_newsletter_delete.sql.',
+          status: 403,
+        };
+      }
+      if (!res.deleted) {
+        return { success: false, error: 'Subscriber not found', status: 404 };
+      }
+      return { success: true };
+    } catch {
+      console.error('[Supabase] Could not delete newsletter subscriber.');
+      return { success: false, error: 'Newsletter storage is temporarily unavailable.', status: 503 };
+    }
+  }
+
+  if (isProductionRuntime()) {
+    return { success: false, error: 'Newsletter storage is not configured in production.', status: 503 };
+  }
+
+  if (KV_URL && KV_TOKEN) {
+    const existing = (await kvGet<NewsletterEntry[]>('nexgen_newsletter')) || [];
+    const filtered = existing.filter((s) => s.email.toLowerCase().trim() !== normalized);
+    if (filtered.length === existing.length) return { success: false, error: 'Subscriber not found', status: 404 };
+    const ok = await kvSet('nexgen_newsletter', filtered);
+    return { success: ok, error: ok ? undefined : 'Failed to update KV store', status: ok ? 200 : 500 };
+  }
+
+  const existing = readLocalJson<NewsletterEntry>(NEWSLETTER_FILE);
+  const filtered = existing.filter((s) => s.email.toLowerCase().trim() !== normalized);
+  if (filtered.length === existing.length) return { success: false, error: 'Subscriber not found', status: 404 };
+  const ok = writeLocalJson(NEWSLETTER_FILE, filtered);
+  return { success: ok, error: ok ? undefined : 'Failed to update local storage', status: ok ? 200 : 500 };
 }

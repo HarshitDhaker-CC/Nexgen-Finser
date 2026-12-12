@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { AdminThemeProvider } from '@/components/admin/AdminThemeContext';
+import AdminShell from '@/components/admin/AdminShell';
 
 export const metadata: Metadata = {
   title: 'Admin Portal | Nexgen Finser',
@@ -10,5 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <AdminThemeProvider>
+      <AdminShell>{children}</AdminShell>
+    </AdminThemeProvider>
+  );
 }
