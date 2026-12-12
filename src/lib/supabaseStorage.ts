@@ -1,0 +1,117 @@
+import type { LeadEntry, LeadStatus, NewsletterEntry } from './serverStorage';
+
+type LeadRow = {
+  id: string;
+  type: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  message: string | null;
+  status: LeadStatus;
+  created_at: string;
+  updated_at: string | null;
+};
+
+type SubscriberRow = {
+  email: string;
+  name: string | null;
+  subscribed_at: string;
+};
+
+type Table = 'leads' | 'newsletter_subscribers';
+
+export function hasSupabaseConfiguration(): boolean {
+  return Boolean(process.env.SUPABASE_URL || process.env.SUPABASE_SECRET_KEY);
+}
+
+async function request(table: Table, query: Record<string, string>, init: RequestInit = {}) {
+  const projectUrl = process.env.SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!projectUrl || !secretKey) throw new Error('Supabase storage is not fully configured');
+
+  const url = new URL('/rest/v1/' + table, projectUrl);
+  url.search = new URLSearchParams(query).toString();
+  const headers = new Headers(init.headers);
+  headers.set('apikey', secretKey);
+  // Supabase CLI projects can also use the legacy service_role JWT.
+  if (!secretKey.startsWith('sb_secret_')) headers.set('Authorization', 'Bearer ' + secretKey);
+  if (init.body) headers.set('Content-Type', 'application/json');
+
+  const response = await fetch(url, {
+    ...init,
+    headers,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error('Supabase ' + table + ' request failed with status ' + response.status);
+  return response;
+}
+
+async function readRows<T>(table: Table, order: string): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const response = await request(table, {
+      order,
+      limit: '500',
+      offset: String(rows.length),
+    });
+    const page = (await response.json()) as T[];
+    if (page.length === 0) return rows;
+    rows.push(...page);
+  }
+}
+
+export const supabaseStorage = {
+  async getLeads(): Promise<LeadEntry[]> {
+    const rows = await readRows<LeadRow>('leads', 'created_at.desc,id.desc');
+    return rows.map(({ email, message, created_at, updated_at, ...row }) => ({
+      ...row,
+      email: email ?? undefined,
+      message: message ?? undefined,
+      createdAt: created_at,
+      updatedAt: updated_at ?? undefined,
+    }));
+  },
+
+  async addLead(lead: LeadEntry): Promise<void> {
+    const { createdAt, updatedAt, ...data } = lead;
+    await request('leads', {}, {
+      method: 'POST',
+      body: JSON.stringify({ ...data, created_at: createdAt, updated_at: updatedAt }),
+    });
+  },
+
+  async updateLeadStatus(id: string, status: LeadStatus): Promise<boolean> {
+    const response = await request('leads', { id: 'eq.' + id, select: 'id' }, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
+    });
+    return ((await response.json()) as { id: string }[]).length > 0;
+  },
+
+  async deleteLead(id: string): Promise<void> {
+    await request('leads', { id: 'eq.' + id }, { method: 'DELETE' });
+  },
+
+  async getNewsletterSubscribers(): Promise<NewsletterEntry[]> {
+    const rows = await readRows<SubscriberRow>('newsletter_subscribers', 'subscribed_at.desc,email.asc');
+    return rows.map(({ email, name, subscribed_at }) => ({
+      email,
+      name: name ?? undefined,
+      subscribedAt: subscribed_at,
+    }));
+  },
+
+  async addNewsletterSubscriber(subscriber: NewsletterEntry): Promise<void> {
+    await request('newsletter_subscribers', { on_conflict: 'email' }, {
+      method: 'POST',
+      headers: { Prefer: 'resolution=ignore-duplicates' },
+      body: JSON.stringify({
+        email: subscriber.email,
+        name: subscriber.name,
+        subscribed_at: subscriber.subscribedAt,
+      }),
+    });
+  },
+};

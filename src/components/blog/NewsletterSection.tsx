@@ -71,7 +71,7 @@ export default function NewsletterSection() {
             lineHeight: 1.7,
           }}
         >
-          Join 1,200+ investors receiving our market updates, SIP tips, and tax-saving alerts every Monday.
+          Receive weekly mutual fund education updates, SIP insights, and tax-awareness notes every Monday.
         </p>
 
         {submitted ? (

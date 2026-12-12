@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAdminAuth } from '@/lib/adminAuth';
+import { sendLeadEmails } from '@/lib/leadEmail';
 import {
   getLeads,
   addLead,
@@ -15,14 +16,15 @@ export const runtime = 'nodejs';
 
 const leadSchema = z.object({
   type: z.enum(['callback', 'portfolio_review', 'health_check']).default('callback'),
-  name: z.string().min(1, 'Name is required').max(100, 'Name too long').trim(),
+  name: z.string().trim().min(1, 'Name is required').max(100, 'Name too long'),
   phone: z
     .string()
+    .trim()
     .min(10, 'Phone must be at least 10 digits')
     .max(15, 'Phone too long')
     .regex(/^[+\d\s\-()]{10,15}$/, 'Invalid phone number format')
-    .trim(),
-  email: z.string().email('Invalid email').max(254).trim().optional().or(z.literal('')),
+    .refine((phone) => phone.replace(/\D/g, '').length >= 10, 'Phone must contain at least 10 digits'),
+  email: z.string().trim().pipe(z.email('Invalid email').max(254).or(z.literal(''))).optional(),
   message: z.string().max(1000, 'Message too long').trim().optional(),
 });
 
@@ -79,14 +81,15 @@ export async function POST(request: NextRequest) {
     message: message || undefined,
   });
 
-  if (!saveResult.success) {
+  if (!saveResult.success || !saveResult.lead) {
     return Response.json(
       { success: false, error: saveResult.error || 'Failed to save lead' },
       { status: saveResult.isConfigError ? 503 : 500 }
     );
   }
 
-  return Response.json({ success: true, id: saveResult.lead?.id });
+  await sendLeadEmails(saveResult.lead);
+  return Response.json({ success: true, id: saveResult.lead.id });
 }
 
 // ─── GET — retrieve leads (admin only, requires session cookie) ───────────────
@@ -95,8 +98,13 @@ export async function GET() {
   const authError = await requireAdminAuth();
   if (authError) return authError;
 
-  const leads = await getLeads();
-  return Response.json({ leads });
+  try {
+    const leads = await getLeads();
+    return Response.json({ leads }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    console.error('[Storage] Could not retrieve leads.');
+    return Response.json({ error: 'Lead storage is temporarily unavailable.' }, { status: 503 });
+  }
 }
 
 // ─── PATCH — update lead status (admin only) ─────────────────────────────────

@@ -169,6 +169,10 @@ export default function LeadFormCard({ type, title, description, icon }: LeadFor
           {loading ? 'Submitting…' : 'Submit Request'}
           {!loading && <ArrowRight size={16} />}
         </button>
+
+        <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1.45, textAlign: 'center' }}>
+          Your contact details are used solely to respond to your inquiry. Mutual Fund investments are subject to market risks.
+        </p>
       </form>
     </div>
   );

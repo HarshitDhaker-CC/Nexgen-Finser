@@ -1,5 +1,7 @@
 import fs from 'fs';
 import path from 'path';
+import { randomUUID } from 'node:crypto';
+import { supabaseStorage, hasSupabaseConfiguration } from './supabaseStorage';
 
 export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'converted';
 
@@ -105,6 +107,8 @@ function writeLocalJson<T>(filePath: string, data: T[]): boolean {
 
 // ─── Public Leads Storage API ────────────────────────────────────────────────
 export async function getLeads(): Promise<LeadEntry[]> {
+  if (hasSupabaseConfiguration()) return supabaseStorage.getLeads();
+
   if (KV_URL && KV_TOKEN) {
     const remote = await kvGet<LeadEntry[]>('nexgen_leads');
     if (remote) return remote;
@@ -117,10 +121,20 @@ export async function addLead(
 ): Promise<{ success: boolean; lead?: LeadEntry; error?: string; isConfigError?: boolean }> {
   const newLead: LeadEntry = {
     ...lead,
-    id: `lead_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    id: `lead_${randomUUID()}`,
     status: 'new',
     createdAt: new Date().toISOString(),
   };
+
+  if (hasSupabaseConfiguration()) {
+    try {
+      await supabaseStorage.addLead(newLead);
+      return { success: true, lead: newLead };
+    } catch {
+      console.error('[Supabase] Could not save a lead.');
+      return { success: false, error: 'Lead storage is temporarily unavailable.', isConfigError: true };
+    }
+  }
 
   // 1. Try KV storage if configured
   if (KV_URL && KV_TOKEN) {
@@ -155,6 +169,16 @@ export async function updateLeadStatus(
   id: string,
   status: LeadStatus
 ): Promise<{ success: boolean; error?: string }> {
+  if (hasSupabaseConfiguration()) {
+    try {
+      const found = await supabaseStorage.updateLeadStatus(id, status);
+      return found ? { success: true } : { success: false, error: 'Lead not found' };
+    } catch {
+      console.error('[Supabase] Could not update lead status.');
+      return { success: false, error: 'Lead storage is temporarily unavailable.' };
+    }
+  }
+
   if (KV_URL && KV_TOKEN) {
     const existing = (await kvGet<LeadEntry[]>('nexgen_leads')) || [];
     const idx = existing.findIndex((l) => l.id === id);
@@ -175,6 +199,16 @@ export async function updateLeadStatus(
 export async function deleteLead(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
+  if (hasSupabaseConfiguration()) {
+    try {
+      await supabaseStorage.deleteLead(id);
+      return { success: true };
+    } catch {
+      console.error('[Supabase] Could not delete a lead.');
+      return { success: false, error: 'Lead storage is temporarily unavailable.' };
+    }
+  }
+
   if (KV_URL && KV_TOKEN) {
     const existing = (await kvGet<LeadEntry[]>('nexgen_leads')) || [];
     const filtered = existing.filter((l) => l.id !== id);
@@ -190,6 +224,8 @@ export async function deleteLead(
 
 // ─── Public Newsletter Storage API ───────────────────────────────────────────
 export async function getNewsletterSubscribers(): Promise<NewsletterEntry[]> {
+  if (hasSupabaseConfiguration()) return supabaseStorage.getNewsletterSubscribers();
+
   if (KV_URL && KV_TOKEN) {
     const remote = await kvGet<NewsletterEntry[]>('nexgen_newsletter');
     if (remote) return remote;
@@ -206,6 +242,16 @@ export async function addNewsletterSubscriber(
     name: name?.trim() || '',
     subscribedAt: new Date().toISOString(),
   };
+
+  if (hasSupabaseConfiguration()) {
+    try {
+      await supabaseStorage.addNewsletterSubscriber(newSub);
+      return { success: true };
+    } catch {
+      console.error('[Supabase] Could not save a newsletter subscription.');
+      return { success: false, error: 'Newsletter storage is temporarily unavailable.' };
+    }
+  }
 
   if (KV_URL && KV_TOKEN) {
     const existing = (await kvGet<NewsletterEntry[]>('nexgen_newsletter')) || [];

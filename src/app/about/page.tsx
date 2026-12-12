@@ -458,10 +458,10 @@ export default function AboutPage() {
                   border: '1px solid rgba(200,167,93,0.15)',
                 }}
               >
-                <AnimatedStat value="15+" label="Years Experience" delay={0} />
-                <AnimatedStat value="2000+" label="Families Served" delay={100} />
-                <AnimatedStat value="5000+" label="SIPs Structured" delay={200} />
-                <AnimatedStat value="₹50+ Cr" label="Mutual Fund AUM" delay={300} />
+                <AnimatedStat value="AMFI" label="Registered MFD" delay={0} />
+                <AnimatedStat value="NISM" label="Certified" delay={100} />
+                <AnimatedStat value="SIP" label="Goal-Based Focus" delay={200} />
+                <AnimatedStat value="Kota" label="Rajasthan Practice" delay={300} />
               </div>
 
               {/* Qualifications */}
@@ -1055,7 +1055,7 @@ export default function AboutPage() {
           >
             {[
               { icon: <Shield size={15} />, text: 'Client-Centric Approach' },
-              { icon: <Users size={15} />, text: '2000+ Families Served' },
+              { icon: <Users size={15} />, text: 'Investor-First Process' },
               { icon: <Award size={15} />, text: 'AMFI Registered' },
             ].map((item) => (
               <div

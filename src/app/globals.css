@@ -791,6 +791,15 @@ h4, h5, h6 { font-family: 'Inter', sans-serif; }
 /* ─── Mobile Stack Flex ──────────────────────────────────────────────── */
 .flex-col-mobile { display: flex; flex-direction: row; }
 
+/* ─── Hero 3D Responsive Containers ────────────────────────────────── */
+.hero-3d-desktop { display: flex; }
+.hero-3d-mobile  { display: none; }
+
+@media (max-width: 1024px) {
+  .hero-3d-desktop { display: none !important; }
+  .hero-3d-mobile  { display: block !important; }
+}
+
 /* ─── Focus Visible ──────────────────────────────────────────────────── */
 :focus-visible {
   outline: 2px solid var(--gold);
